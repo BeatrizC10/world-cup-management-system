@@ -1,7 +1,7 @@
 FICHA PRATICA 4
 ______________________
 
-DEFINICAO DO TEMA : - Uma aplicação simples para catalogar filmes que já viste e dar uma nota.
+DEFINICAO DO TEMA : - Uma aplicação simples PESSOAL para catalogar filmes que já viste e dar uma nota. NAO é PRECISO FAZER LOGIN
 
 
 LISTA DE REQUISITOS: 
@@ -18,3 +18,6 @@ LISTA DE REQUISITOS:
 11.Sistema deve exibir um historico de todos os filmes que o utilizador já avaliou
 12.User deve poder marcar até filmes como os seus Favoritos
 13.User pode remover filme
+14. USer pode gravar critérios de Pequisa (realizador X, ou filmes do realizador X que não Vi)
+
+MODELO DOMINIO -> Só PRECISO DA RELACAO/CONEXAO (Nâo preciso de N:N, etc só a conexão)
