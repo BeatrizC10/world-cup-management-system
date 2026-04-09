@@ -1,0 +1,20 @@
+FICHA PRATICA 4
+______________________
+
+DEFINICAO DO TEMA : - Uma aplicação simples para catalogar filmes que já viste e dar uma nota.
+
+
+LISTA DE REQUISITOS: 
+1. User pode adicionar filme
+2. User pode dar uma nota (1 a 5 estrelas) a um filme
+3. User deve poder escrever uma breve "review"
+4. User deve poder listar todos os filmes 
+5. User deve poder categorizar os filmes (ação,comedia,etc)
+6. User deve fazer login
+7. User pode ver detalhes de filme (atores,criticas,realizador,etc)
+8. User pode ser recomendado face a filmes vistos 
+9. (User deve poder ver lista de amigos)
+10. User pode pesquisar livros (barra de pesquisa)
+11.Sistema deve exibir um historico de todos os filmes que o utilizador já avaliou
+12.User deve poder marcar até filmes como os seus Favoritos
+13.User pode remover filme
