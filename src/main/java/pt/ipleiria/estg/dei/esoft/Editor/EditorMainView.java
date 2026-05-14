@@ -46,8 +46,8 @@ public class EditorMainView extends JFrame {
         root.add(sep);
 
         String[][] opcoes = {
-                {"📋  Resultados & Estatísticas", "Atualizar resultados, stats e jogadores"},
-                {"📰  Notícias & Eventos",         "Criar, editar e publicar artigos"},
+                {" Resultados & Estatísticas", "Atualizar resultados, stats e jogadores"},
+                {" Notícias & Eventos",         "Criar, editar e publicar artigos"},
         };
 
         int y = 136;
