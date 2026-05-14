@@ -1,6 +1,7 @@
 package pt.ipleiria.estg.dei.esoft;
 
 import pt.ipleiria.estg.dei.esoft.Adepto.AdeptoMainView;
+import pt.ipleiria.estg.dei.esoft.Organizador.OrganizadorMainView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -47,6 +48,18 @@ public class LoginView_v2 extends JFrame {
                     new AdeptoMainView();
                 });
 
+        JSeparator sep = new JSeparator();
+        sep.setForeground(new Color(22, 45, 90));
+        sep.setBounds(60, 230, 280, 2);
+        mainPanel.add(sep);
+
+        JLabel labelAdmin = new JLabel("  Administração  ", SwingConstants.CENTER);
+        labelAdmin.setFont(new Font("Arial", Font.BOLD, 13));
+        labelAdmin.setForeground(new Color(180, 180, 180));
+        labelAdmin.setBounds(60, 238, 280, 20);
+        mainPanel.add(labelAdmin);
+
+
         // Botão Login Editor
         JButton botaoLoginEditor = new JButton("Entrar como Editor");
         botaoLoginEditor.setFont(new Font("Arial", Font.BOLD, 15));
@@ -74,10 +87,10 @@ public class LoginView_v2 extends JFrame {
         botaoLoginOrganizer.setCursor(new Cursor(Cursor.HAND_CURSOR));
         botaoLoginOrganizer.setBounds(60, 280, 280, 42);
         mainPanel.add(botaoLoginOrganizer);
-//            botaoLoginOrganizer.addActionListener(e -> {
-//                dispose();
-//                new OrganizadorMainView(); // quando existir
-//            }); TODO
+            botaoLoginOrganizer.addActionListener(e -> {
+                dispose();
+                new OrganizadorMainView(); // quando existir
+            });
 
         add(mainPanel);
         setVisible(true);
