@@ -1,6 +1,7 @@
 package pt.ipleiria.estg.dei.esoft;
 
 import pt.ipleiria.estg.dei.esoft.Adepto.AdeptoMainView;
+import pt.ipleiria.estg.dei.esoft.Editor.EditorMainView;
 import pt.ipleiria.estg.dei.esoft.Organizador.OrganizadorMainView;
 
 import javax.swing.*;
@@ -71,10 +72,10 @@ public class LoginView_v2 extends JFrame {
         botaoLoginEditor.setBounds(60, 355, 280, 42);
         mainPanel.add(botaoLoginEditor);
 
-//            botaoLoginEditor.addActionListener(e -> {
-//                dispose();
-//                new EditorMainView();
-//            }); TODO
+            botaoLoginEditor.addActionListener(e -> {
+                dispose();
+                new EditorMainView();
+            });
 
         // Botão Login Organizador
 
