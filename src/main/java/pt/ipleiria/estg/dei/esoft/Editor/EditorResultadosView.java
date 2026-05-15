@@ -50,7 +50,19 @@ public class EditorResultadosView extends EditorBaseView {
             contentPanel.add(linhaJogador(j));
             contentPanel.add(espacamento(4));
         }
+        // ── Legenda da Tabela de Jogadores ────────────────────────────────
+        contentPanel.add(espacamento(2));
+
+        JLabel lLegenda = new JLabel("Legenda:  G – Golos  |  A – Assistências  |  CS – Clean Sheets  |  C – Cartões");
+        lLegenda.setFont(new Font("Arial", Font.ITALIC, 10));
+        lLegenda.setForeground(EditorMainView.CINZA_TEXTO);
+        lLegenda.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        lLegenda.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
+
+        contentPanel.add(lLegenda);
     }
+
 
     // ── Cards ──────────────────────────────────────────────────────────────
 
@@ -121,7 +133,7 @@ public class EditorResultadosView extends EditorBaseView {
         p.setPreferredSize(new Dimension(0, 20));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        String[] cols = {"Jogador",  "Equipa", "Pos", "⚽", "🅰", "🟨", "🟥"};
+        String[] cols = {"Jogador",  "Equipa", "Pos", "G", "A", "CS", "C"};
         int[]    xs   = {12,          160,       240,   280,  310,  340,  370};
         int[]    ws   = {145,          76,         36,    26,   26,   26,   26};
 

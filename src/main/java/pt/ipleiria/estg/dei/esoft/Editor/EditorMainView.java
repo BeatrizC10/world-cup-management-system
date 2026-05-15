@@ -7,6 +7,7 @@ import java.awt.geom.RoundRectangle2D;
 import pt.ipleiria.estg.dei.esoft.*;
 
 public class EditorMainView extends JFrame {
+    private JLabel lSubtitulo;
 
     static final Color AZUL_FUNDO  = new Color(15,  32,  65);
     static final Color AZUL_CARD   = new Color(22,  45,  90);
@@ -18,12 +19,12 @@ public class EditorMainView extends JFrame {
 
     public EditorMainView() {
         setTitle("Torneios — Editor");
-        setSize(460, 360);
+        setSize(460, 300);  // altura reduzida para 1 card
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
         setUndecorated(true);
-        setShape(new RoundRectangle2D.Double(0, 0, 460, 360, 20, 20));
+        setShape(new RoundRectangle2D.Double(0, 0, 460, 300, 20, 20));
 
         JPanel root = new JPanel(null);
         root.setBackground(AZUL_FUNDO);
@@ -34,36 +35,27 @@ public class EditorMainView extends JFrame {
         titulo.setBounds(60, 40, 340, 36);
         root.add(titulo);
 
-        JLabel subtitulo = new JLabel("Bem-vindo, Editor", SwingConstants.CENTER);
-        subtitulo.setFont(new Font("Arial", Font.PLAIN, 13));
-        subtitulo.setForeground(CINZA_TEXTO);
-        subtitulo.setBounds(60, 82, 340, 22);
-        root.add(subtitulo);
+        lSubtitulo = new JLabel("Bem-vindo, Editor", SwingConstants.CENTER);
+        lSubtitulo.setFont(new Font("Arial", Font.PLAIN, 13));
+        lSubtitulo.setForeground(CINZA_TEXTO);
+        lSubtitulo.setBounds(60, 82, 340, 22);
+        root.add(lSubtitulo);
 
         JSeparator sep = new JSeparator();
         sep.setForeground(AZUL_CARD);
         sep.setBounds(40, 116, 380, 2);
         root.add(sep);
 
-        String[][] opcoes = {
-                {" Resultados & Estatísticas", "Atualizar resultados, stats e jogadores"},
-                {" Notícias & Eventos",         "Criar, editar e publicar artigos"},
-        };
-
-        int y = 136;
-        for (int i = 0; i < opcoes.length; i++) {
-            final int idx = i;
-            JPanel card = criarCard(opcoes[i][0], opcoes[i][1], idx);
-            card.setBounds(40, y, 380, 58);
-            root.add(card);
-            y += 70;
-        }
+        // ── Único card de navegação ───────────────────────────────────────
+        JPanel card = criarCard(" Notícias & Eventos", "Criar, editar e publicar artigos", 0);
+        card.setBounds(40, 136, 380, 58);
+        root.add(card);
 
         JLabel logout = new JLabel("← Sair da conta", SwingConstants.LEFT);
         logout.setFont(new Font("Arial", Font.PLAIN, 12));
         logout.setForeground(CINZA_TEXTO);
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        logout.setBounds(40, 318, 180, 24);
+        logout.setBounds(40, 258, 180, 24);
         logout.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) { dispose(); new LoginView_v2(); }
             public void mouseEntered(MouseEvent e) { logout.setForeground(AMARELO); }
@@ -84,6 +76,10 @@ public class EditorMainView extends JFrame {
 
         add(root);
         setVisible(true);
+    }
+
+    public void setTorneio(String nomeTorneio) {
+        lSubtitulo.setText(nomeTorneio);
     }
 
     private JPanel criarCard(String titulo, String subtitulo, int idx) {
@@ -127,10 +123,8 @@ public class EditorMainView extends JFrame {
     }
 
     private void abrirVista(int idx) {
-        switch (idx) {
-            case 0 -> new EditorResultadosView();
-            case 1 -> new EditorNoticiasView();
-        }
+        // idx 0 → única vista disponível
+        new EditorNoticiasView();
     }
 
     public static void main(String[] args) {

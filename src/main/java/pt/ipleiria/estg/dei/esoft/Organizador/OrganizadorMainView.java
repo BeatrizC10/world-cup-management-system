@@ -8,6 +8,8 @@ import pt.ipleiria.estg.dei.esoft.*;
 
 public class OrganizadorMainView extends JFrame {
 
+    private JLabel lSubtitulo;
+
     // ── Paleta ──────────────────────────────────────
     static final Color AZUL_FUNDO  = new Color(15,  32,  65);
     static final Color AZUL_CARD   = new Color(22,  45,  90);
@@ -19,38 +21,39 @@ public class OrganizadorMainView extends JFrame {
 
     public OrganizadorMainView() {
         setTitle("Torneios — Organizador");
-        setSize(460, 400);
+        setSize(460, 440);  // altura aumentada para 3 cards
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
         setUndecorated(true);
-        setShape(new RoundRectangle2D.Double(0, 0, 460, 400, 20, 20));
+        setShape(new RoundRectangle2D.Double(0, 0, 460, 440, 20, 20));
 
         JPanel root = new JPanel(null);
         root.setBackground(AZUL_FUNDO);
 
-        // ── Cabeçalho ──────────────────────────────────────────────────────
+        // ── Cabeçalho ─────────────────────────────────────────────────────
         JLabel titulo = new JLabel("Torneios", SwingConstants.CENTER);
         titulo.setFont(new Font("Arial", Font.BOLD, 26));
         titulo.setForeground(AMARELO);
         titulo.setBounds(60, 40, 340, 36);
         root.add(titulo);
 
-        JLabel subtitulo = new JLabel("Bem-vindo, Organizador", SwingConstants.CENTER);
-        subtitulo.setFont(new Font("Arial", Font.PLAIN, 13));
-        subtitulo.setForeground(CINZA_TEXTO);
-        subtitulo.setBounds(60, 82, 340, 22);
-        root.add(subtitulo);
+        lSubtitulo = new JLabel("Bem-vindo, Organizador", SwingConstants.CENTER);
+        lSubtitulo.setFont(new Font("Arial", Font.PLAIN, 13));
+        lSubtitulo.setForeground(CINZA_TEXTO);
+        lSubtitulo.setBounds(60, 82, 340, 22);
+        root.add(lSubtitulo);
 
         JSeparator sep = new JSeparator();
         sep.setForeground(AZUL_CARD);
         sep.setBounds(40, 116, 380, 2);
         root.add(sep);
 
-        // ── Botões de navegação ────────────────────────────────────────────
+        // ── 3 cards de navegação ──────────────────────────────────────────
         String[][] opcoes = {
-                {" Gestão Desportiva e de Equipas", "Equipas, jogos, árbitros e estádios"},
-                {" Gestão de Bilheteira","Preços, lugares e relatórios de vendas"},
+                {" Gestão Desportiva e de Equipas", "Equipas, plantéis e estádios"},
+                {" Gestão de Jogos",                "Calendário, resultados, ocorrências e jogadores"},
+                {" Gestão de Bilheteira",            "Preços, lugares e relatórios de vendas"},
         };
 
         int y = 136;
@@ -62,17 +65,14 @@ public class OrganizadorMainView extends JFrame {
             y += 70;
         }
 
-        // ── Rodapé / logout ────────────────────────────────────────────────
+        // ── Logout ────────────────────────────────────────────────────────
         JLabel logout = new JLabel("← Sair da conta", SwingConstants.LEFT);
         logout.setFont(new Font("Arial", Font.PLAIN, 12));
         logout.setForeground(CINZA_TEXTO);
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        logout.setBounds(40, 358, 180, 24);
+        logout.setBounds(40, 400, 180, 24);
         logout.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
-                dispose();
-                new LoginView_v2();
-            }
+            public void mouseClicked(MouseEvent e) { dispose(); new LoginView_v2(); }
             public void mouseEntered(MouseEvent e) { logout.setForeground(AMARELO); }
             public void mouseExited(MouseEvent e)  { logout.setForeground(CINZA_TEXTO); }
         });
@@ -92,6 +92,10 @@ public class OrganizadorMainView extends JFrame {
 
         add(root);
         setVisible(true);
+    }
+
+    public void setTorneio(String nomeTorneio) {
+        lSubtitulo.setText(nomeTorneio);
     }
 
     private JPanel criarCard(String titulo, String subtitulo, int idx) {
@@ -137,7 +141,8 @@ public class OrganizadorMainView extends JFrame {
     private void abrirVista(int idx) {
         switch (idx) {
             case 0 -> new GestaoDesportivaView();
-            case 1 -> new GestaoBilheteiraView();
+            case 1 -> new GestaoJogosView();
+            case 2 -> new GestaoBilheteiraView();
         }
     }
 

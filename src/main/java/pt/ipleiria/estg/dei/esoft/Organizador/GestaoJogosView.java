@@ -1,0 +1,458 @@
+package pt.ipleiria.estg.dei.esoft.Organizador;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Vista de Gestão de Jogos do Organizador
+ */
+public class GestaoJogosView extends OrganizadorBaseView {
+
+    // {equipaCasa, equipaFora, data, hora, estádio, árbitro, estado, resultCasa, resultFora}
+    private final List<String[]> jogos = new ArrayList<>(List.of(
+            new String[]{"Portugal",  "Brasil",  "22 Jun 2026", "21:00", "Lusail Stadium",   "M. Oliver",    "TERMINADO", "2", "1"},
+            new String[]{"França",    "Espanha", "23 Jun 2026", "18:00", "Al Bayt Stadium",  "C. Turpin",    "TERMINADO", "1", "1"},
+            new String[]{"Portugal",  "França",  "27 Jun 2026", "21:00", "Education City",   "S. Marciniak", "AGENDADO",  "-", "-"}
+    ));
+
+    // {nome, equipa, posição, golos, assistências, cartõesA, cartõesV}
+    private final List<String[]> jogadores = new ArrayList<>(List.of(
+            new String[]{"Cristiano Ronaldo", "Portugal",  "AV", "4", "1", "0", "0"},
+            new String[]{"K. Mbappé",         "França",    "AV", "3", "2", "1", "0"},
+            new String[]{"Vinicius Jr.",       "Brasil",    "EX", "2", "3", "0", "0"},
+            new String[]{"B. Fernandes",       "Portugal",  "MC", "1", "3", "1", "0"},
+            new String[]{"L. Modrić",          "Croácia",   "MC", "2", "1", "2", "0"}
+    ));
+
+    public GestaoJogosView() {
+        super("Gestão de Jogos", 580, 700);
+        construirConteudo();
+        setVisible(true);
+    }
+
+    @Override
+    protected void construirConteudo() {
+
+        // ── Calendário & Resultados ────────────────────────────────────────
+        contentPanel.add(secaoTitulo("Calendário & Resultados"));
+        contentPanel.add(botaoAdicionar("+ Agendar Jogo", this::dialogAgendarJogo));
+        contentPanel.add(espacamento(8));
+
+        for (String[] jogo : jogos) {
+            contentPanel.add(cardJogo(jogo));
+            contentPanel.add(espacamento(8));
+        }
+
+        // ── Jogadores ─────────────────────────────────────────────────────
+        contentPanel.add(secaoTitulo("Dados de Jogadores"));
+        contentPanel.add(cabecalhoJogadores());
+        contentPanel.add(espacamento(4));
+        for (String[] j : jogadores) {
+            contentPanel.add(linhaJogador(j));
+            contentPanel.add(espacamento(4));
+        }
+
+        contentPanel.add(espacamento(2));
+        JLabel lLegenda = new JLabel("Legenda:  G – Golos  |  A – Assistências  |  CA – Cartão Amarelo  |  CV – Cartão Vermelho");
+        lLegenda.setFont(new Font("Arial", Font.ITALIC, 10));
+        lLegenda.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lLegenda.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lLegenda.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
+        contentPanel.add(lLegenda);
+    }
+
+    // ── Botão auxiliar de topo de secção ──────────────────────────────────
+
+    private JPanel botaoAdicionar(String texto, Runnable acao) {
+        JPanel p = new JPanel(null);
+        p.setOpaque(false);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        p.setPreferredSize(new Dimension(0, 36));
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JButton btn = botaoAmarelo(texto, 0, 4, 160, 28);
+        btn.addActionListener(e -> acao.run());
+        p.add(btn);
+        return p;
+    }
+
+    // ── Card de jogo (calendário + resultado + ações) ──────────────────────
+
+    private JPanel cardJogo(String[] jogo) {
+        boolean terminado = jogo[6].equals("TERMINADO");
+        boolean emCurso   = jogo[6].equals("EM CURSO");
+
+        JPanel card = novoCard(120);
+
+        // Badge estado
+        Color badgeFundo = emCurso   ? new Color(220, 80, 60)
+                : terminado ? new Color(30, 90, 50)
+                :             new Color(30, 50, 90);
+        JLabel lBadge = badge(jogo[6], badgeFundo, OrganizadorMainView.CINZA_TEXTO);
+        lBadge.setBounds(12, 8, 90, 20);
+        card.add(lBadge);
+
+        // Data + estádio
+        JLabel lData = new JLabel(jogo[2] + "  " + jogo[3] + "  ·  " + jogo[4]);
+        lData.setFont(new Font("Arial", Font.PLAIN, 10));
+        lData.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lData.setBounds(112, 10, 280, 16);
+        card.add(lData);
+
+        // Equipa casa
+        JLabel lCasa = new JLabel(jogo[0], SwingConstants.RIGHT);
+        lCasa.setFont(new Font("Arial", Font.BOLD, 14));
+        lCasa.setForeground(OrganizadorMainView.BRANCO);
+        lCasa.setBounds(12, 34, 140, 24);
+        card.add(lCasa);
+
+        // Resultado ou placeholder
+        String resultado = (terminado || emCurso) ? jogo[7] + " – " + jogo[8] : "– – –";
+        JLabel lRes = new JLabel(resultado, SwingConstants.CENTER);
+        lRes.setFont(new Font("Arial", Font.BOLD, 18));
+        lRes.setForeground(OrganizadorMainView.AMARELO);
+        lRes.setBounds(156, 32, 90, 28);
+        card.add(lRes);
+
+        // Equipa fora
+        JLabel lFora = new JLabel(jogo[1], SwingConstants.LEFT);
+        lFora.setFont(new Font("Arial", Font.BOLD, 14));
+        lFora.setForeground(OrganizadorMainView.BRANCO);
+        lFora.setBounds(252, 34, 140, 24);
+        card.add(lFora);
+
+        // Árbitro
+        JLabel lArb = new JLabel("Árb: " + jogo[5]);
+        lArb.setFont(new Font("Arial", Font.PLAIN, 10));
+        lArb.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lArb.setBounds(12, 64, 260, 16);
+        card.add(lArb);
+
+        // Botões lado direito (empilhados)
+        JButton btnResultado = botaoAmarelo("Resultado", 400, 8, 110, 26);
+        btnResultado.addActionListener(e -> dialogEditarResultado(jogo));
+        card.add(btnResultado);
+
+        JButton btnOcorr = botaoAmarelo("Ocorrências", 400, 38, 110, 26);
+        btnOcorr.addActionListener(e -> dialogOcorrencias(jogo));
+        card.add(btnOcorr);
+
+        JButton btnEditar = botaoAmarelo("Editar Jogo", 400, 68, 110, 26);
+        btnEditar.addActionListener(e -> dialogEditarJogo(jogo));
+        card.add(btnEditar);
+
+        JButton btnArbitro = botaoAmarelo("Árbitro", 400, 94, 110, 26);  // mesmo y não cabe — ajustar baixo
+        // Reorganizar: 4 botões numa altura de 120px → usar 2 colunas
+        // Coluna esquerda (400): Resultado, Ocorrências  |  Coluna direita (não há espaço)
+        // → usar 2 linhas de 2 botões com largura menor
+        card.remove(btnResultado); card.remove(btnOcorr);
+        card.remove(btnEditar);    card.remove(btnArbitro);
+
+        // 2 × 2 grid de botões (cada 80px largura, gap 4px)
+        int bx1 = 396, bx2 = 482, bh = 24;
+        JButton b1 = botaoAmarelo("Resultado",   bx1,  8, 92, bh); b1.addActionListener(e -> dialogEditarResultado(jogo)); card.add(b1);
+        JButton b2 = botaoAmarelo("Estatísticas",bx1, 36, 92, bh); b2.addActionListener(e -> dialogEditarEstatisticas(jogo)); card.add(b2);
+        JButton b3 = botaoAmarelo("Ocorrências", bx1, 64, 92, bh); b3.addActionListener(e -> dialogOcorrencias(jogo)); card.add(b3);
+        JButton b4 = botaoAmarelo("Árbitro",     bx1, 92, 92, bh); b4.addActionListener(e -> dialogAtribuirArbitro(jogo)); card.add(b4);
+
+        return card;
+    }
+
+    // ── Tabela de jogadores ────────────────────────────────────────────────
+
+    private JPanel cabecalhoJogadores() {
+        JPanel p = new JPanel(null);
+        p.setOpaque(false);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
+        p.setPreferredSize(new Dimension(0, 20));
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        String[] cols = {"Jogador", "Equipa", "Pos", "G", "A", "CA", "CV"};
+        int[]    xs   = {12, 160, 240, 280, 310, 340, 370};
+        int[]    ws   = {145, 76, 36, 26, 26, 26, 26};
+
+        for (int i = 0; i < cols.length; i++) {
+            JLabel l = new JLabel(cols[i], i < 3 ? SwingConstants.LEFT : SwingConstants.CENTER);
+            l.setFont(new Font("Arial", Font.BOLD, 10));
+            l.setForeground(OrganizadorMainView.AMARELO);
+            l.setBounds(xs[i], 0, ws[i], 20);
+            p.add(l);
+        }
+        return p;
+    }
+
+    private JPanel linhaJogador(String[] j) {
+        JPanel card = novoCard(42);
+
+        JLabel lNome = new JLabel(j[0]);
+        lNome.setFont(new Font("Arial", Font.BOLD, 12));
+        lNome.setForeground(OrganizadorMainView.BRANCO);
+        lNome.setBounds(12, 10, 145, 22);
+        card.add(lNome);
+
+        JLabel lEq = new JLabel(j[1]);
+        lEq.setFont(new Font("Arial", Font.PLAIN, 11));
+        lEq.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lEq.setBounds(160, 10, 76, 22);
+        card.add(lEq);
+
+        JLabel lPos = new JLabel(j[2]);
+        lPos.setFont(new Font("Arial", Font.PLAIN, 11));
+        lPos.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lPos.setBounds(240, 10, 36, 22);
+        card.add(lPos);
+
+        int[] campos = {3, 4, 5, 6};
+        int[] xs     = {280, 310, 340, 370};
+        for (int i = 0; i < campos.length; i++) {
+            JLabel l = new JLabel(j[campos[i]], SwingConstants.CENTER);
+            l.setFont(new Font("Arial", Font.BOLD, 12));
+            l.setForeground(OrganizadorMainView.AMARELO);
+            l.setBounds(xs[i], 10, 26, 22);
+            card.add(l);
+        }
+
+        JButton btnEditar = botaoAmarelo("Editar", 420, 8, 90, 26);
+        btnEditar.addActionListener(e -> dialogEditarJogador(j));
+        card.add(btnEditar);
+
+        return card;
+    }
+
+    // ── Diálogos ──────────────────────────────────────────────────────────
+
+    private void dialogEditarResultado(String[] jogo) {
+        JDialog d = novoDialog("Resultado — " + jogo[0] + " vs " + jogo[1], 380, 280);
+        JPanel p = getPainel(d);
+
+        JTextField tfCasa = campoTexto(jogo[7], 20, 20, 80, 34);
+        JTextField tfFora = campoTexto(jogo[8], 200, 20, 80, 34);
+        tfCasa.setFont(new Font("Arial", Font.BOLD, 18));
+        tfCasa.setForeground(OrganizadorMainView.AMARELO);
+        tfFora.setFont(new Font("Arial", Font.BOLD, 18));
+        tfFora.setForeground(OrganizadorMainView.AMARELO);
+
+        JLabel lVs = new JLabel("–", SwingConstants.CENTER);
+        lVs.setFont(new Font("Arial", Font.BOLD, 22));
+        lVs.setForeground(OrganizadorMainView.AMARELO);
+        lVs.setBounds(110, 18, 80, 38);
+        p.add(lVs);
+
+        p.add(labelCampo(jogo[0], 20, 5));
+        p.add(labelCampo(jogo[1], 200, 5));
+        p.add(tfCasa); p.add(tfFora);
+
+        String[] estados = {"AGENDADO", "EM CURSO", "TERMINADO"};
+        JComboBox<String> cbEstado = new JComboBox<>(estados);
+        cbEstado.setSelectedItem(jogo[6]);
+        cbEstado.setBackground(new Color(30, 55, 100));
+        cbEstado.setForeground(OrganizadorMainView.BRANCO);
+        cbEstado.setBounds(20, 90, 160, 30);
+
+        p.add(labelCampo("Estado", 20, 75)); p.add(cbEstado);
+
+        JButton btnGuardar = botaoAmarelo("Guardar", 20, 140, 120, 32);
+        btnGuardar.addActionListener(e -> {
+            jogo[7] = tfCasa.getText();
+            jogo[8] = tfFora.getText();
+            jogo[6] = (String) cbEstado.getSelectedItem();
+            d.dispose(); recarregar();
+        });
+        p.add(btnGuardar);
+        d.setVisible(true);
+    }
+
+    private void dialogEditarEstatisticas(String[] jogo) {
+        JDialog d = novoDialog("Estatísticas — " + jogo[0] + " vs " + jogo[1], 420, 440);
+        JPanel p = getPainel(d);
+
+        String[] labels   = {"Posse Casa (%)", "Posse Fora (%)", "Remates Casa", "Remates Fora",
+                "Passes Casa", "Passes Fora", "Cantos Casa", "Cantos Fora"};
+        String[] defaults = {"58", "42", "14", "9", "487", "312", "5", "3"};
+
+        for (int i = 0; i < labels.length; i++) {
+            int col = i % 2, row = i / 2;
+            int x = col == 0 ? 20 : 220;
+            int y = 20 + row * 60;
+            p.add(labelCampo(labels[i], x, y - 14));
+            JTextField tf = campoTexto(defaults[i], x, y, 160, 30);
+            tf.setText(defaults[i]);
+            p.add(tf);
+        }
+
+        JButton btnGuardar = botaoAmarelo("Guardar Estatísticas", 20, 265, 180, 32);
+        btnGuardar.addActionListener(e -> {
+            JOptionPane.showMessageDialog(d, "Estatísticas guardadas!", "✓", JOptionPane.INFORMATION_MESSAGE);
+            d.dispose();
+        });
+        p.add(btnGuardar);
+        d.setVisible(true);
+    }
+
+    private void dialogOcorrencias(String[] jogo) {
+        JDialog d = novoDialog("Ocorrências — " + jogo[0] + " vs " + jogo[1], 420, 320);
+        JPanel p = getPainel(d);
+
+        String[] tipos = {"Golo", "Cartão Amarelo", "Cartão Vermelho", "Substituição"};
+        JComboBox<String> cbTipo = new JComboBox<>(tipos);
+        cbTipo.setBackground(new Color(30, 55, 100));
+        cbTipo.setForeground(OrganizadorMainView.BRANCO);
+        cbTipo.setBounds(20, 20, 220, 30);
+
+        String[] equipas = {jogo[0], jogo[1]};
+        JComboBox<String> cbEquipa = new JComboBox<>(equipas);
+        cbEquipa.setBackground(new Color(30, 55, 100));
+        cbEquipa.setForeground(OrganizadorMainView.BRANCO);
+        cbEquipa.setBounds(260, 20, 120, 30);
+
+        JTextField tfJogador = campoTexto("Nome do jogador", 20, 80, 240, 30);
+        JTextField tfMinuto  = campoTexto("Minuto", 280, 80, 80, 30);
+
+        p.add(labelCampo("Tipo de ocorrência", 20, 5));
+        p.add(labelCampo("Equipa", 260, 5));
+        p.add(cbTipo); p.add(cbEquipa);
+        p.add(labelCampo("Jogador", 20, 65));
+        p.add(labelCampo("Minuto", 280, 65));
+        p.add(tfJogador); p.add(tfMinuto);
+
+        JButton btnRegistar = botaoAmarelo("Registar", 20, 140, 120, 32);
+        btnRegistar.addActionListener(e -> {
+            JOptionPane.showMessageDialog(d,
+                    "Registado: " + cbTipo.getSelectedItem() +
+                            "\nJogador: " + tfJogador.getText() +
+                            "\nEquipa: " + cbEquipa.getSelectedItem() +
+                            "\nMinuto: " + tfMinuto.getText() + "'",
+                    "Ocorrência Registada ✓", JOptionPane.INFORMATION_MESSAGE);
+            d.dispose();
+        });
+        p.add(btnRegistar);
+        d.setVisible(true);
+    }
+
+    private void dialogAgendarJogo() {
+        JDialog d = novoDialog("Agendar Jogo", 400, 380);
+        JPanel p = getPainel(d);
+
+        JTextField tfCasa = campoTexto("Equipa Casa", 20, 20, 160, 30);
+        JTextField tfFora = campoTexto("Equipa Fora", 200, 20, 160, 30);
+        JTextField tfData = campoTexto("DD Mmm AAAA", 20, 70, 160, 30);
+        JTextField tfHora = campoTexto("HH:MM", 200, 70, 100, 30);
+        JTextField tfEst  = campoTexto("Estádio", 20, 120, 300, 30);
+        JTextField tfArb  = campoTexto("Árbitro", 20, 170, 300, 30);
+
+        p.add(labelCampo("Equipa Casa", 20, 5));  p.add(labelCampo("Equipa Fora", 200, 5));
+        p.add(tfCasa); p.add(tfFora);
+        p.add(labelCampo("Data", 20, 55));         p.add(labelCampo("Hora", 200, 55));
+        p.add(tfData); p.add(tfHora);
+        p.add(labelCampo("Estádio", 20, 105));     p.add(tfEst);
+        p.add(labelCampo("Árbitro", 20, 155));     p.add(tfArb);
+
+        JButton btnGuardar = botaoAmarelo("Guardar", 20, 220, 120, 32);
+        btnGuardar.addActionListener(e -> {
+            jogos.add(new String[]{
+                    tfCasa.getText(), tfFora.getText(), tfData.getText(),
+                    tfHora.getText(), tfEst.getText(), tfArb.getText(),
+                    "AGENDADO", "-", "-"
+            });
+            d.dispose(); recarregar();
+        });
+        p.add(btnGuardar);
+        d.setVisible(true);
+    }
+
+    private void dialogEditarJogo(String[] jogo) {
+        JDialog d = novoDialog("Editar Jogo — " + jogo[0] + " vs " + jogo[1], 400, 340);
+        JPanel p = getPainel(d);
+
+        JTextField tfData = campoTexto(jogo[2], 20, 20, 160, 30);  tfData.setText(jogo[2]);
+        JTextField tfHora = campoTexto(jogo[3], 200, 20, 100, 30); tfHora.setText(jogo[3]);
+        JTextField tfEst  = campoTexto(jogo[4], 20, 70, 300, 30);  tfEst.setText(jogo[4]);
+
+        String[] estados = {"AGENDADO", "EM CURSO", "TERMINADO"};
+        JComboBox<String> cbEstado = new JComboBox<>(estados);
+        cbEstado.setSelectedItem(jogo[6]);
+        cbEstado.setBackground(new Color(30, 55, 100));
+        cbEstado.setForeground(OrganizadorMainView.BRANCO);
+        cbEstado.setBounds(20, 120, 160, 30);
+
+        p.add(labelCampo("Data", 20, 5));      p.add(labelCampo("Hora", 200, 5));
+        p.add(tfData); p.add(tfHora);
+        p.add(labelCampo("Estádio", 20, 55)); p.add(tfEst);
+        p.add(labelCampo("Estado", 20, 105)); p.add(cbEstado);
+
+        JButton btnGuardar = botaoAmarelo("Guardar", 20, 170, 120, 32);
+        btnGuardar.addActionListener(e -> {
+            jogo[2] = tfData.getText(); jogo[3] = tfHora.getText();
+            jogo[4] = tfEst.getText();  jogo[6] = (String) cbEstado.getSelectedItem();
+            d.dispose(); recarregar();
+        });
+        p.add(btnGuardar);
+        d.setVisible(true);
+    }
+
+    private void dialogAtribuirArbitro(String[] jogo) {
+        String novo = JOptionPane.showInputDialog(this,
+                "Árbitro para " + jogo[0] + " vs " + jogo[1] + ":", jogo[5]);
+        if (novo != null && !novo.isBlank()) { jogo[5] = novo; recarregar(); }
+    }
+
+    private void dialogEditarJogador(String[] j) {
+        JDialog d = novoDialog("Editar — " + j[0], 380, 360);
+        JPanel p = getPainel(d);
+
+        JTextField tfNome   = campoTexto(j[0], 20, 20, 300, 30);  tfNome.setText(j[0]);
+        JTextField tfEquipa = campoTexto(j[1], 20, 70, 200, 30);  tfEquipa.setText(j[1]);
+        JTextField tfPos    = campoTexto(j[2], 240, 70, 80, 30);  tfPos.setText(j[2]);
+        JTextField tfGolos  = campoTexto(j[3], 20, 130, 60, 30);  tfGolos.setText(j[3]);
+        JTextField tfAssist = campoTexto(j[4], 100, 130, 60, 30); tfAssist.setText(j[4]);
+        JTextField tfCA     = campoTexto(j[5], 180, 130, 60, 30); tfCA.setText(j[5]);
+        JTextField tfCV     = campoTexto(j[6], 260, 130, 60, 30); tfCV.setText(j[6]);
+
+        p.add(labelCampo("Nome", 20, 5));         p.add(tfNome);
+        p.add(labelCampo("Equipa", 20, 55));       p.add(tfEquipa);
+        p.add(labelCampo("Posição", 240, 55));     p.add(tfPos);
+        p.add(labelCampo("Golos", 20, 115));
+        p.add(labelCampo("Assist.", 100, 115));
+        p.add(labelCampo("Cart.A", 180, 115));
+        p.add(labelCampo("Cart.V", 260, 115));
+        p.add(tfGolos); p.add(tfAssist); p.add(tfCA); p.add(tfCV);
+
+        JButton btnGuardar = botaoAmarelo("Guardar", 20, 190, 120, 32);
+        btnGuardar.addActionListener(e -> {
+            j[0] = tfNome.getText();   j[1] = tfEquipa.getText(); j[2] = tfPos.getText();
+            j[3] = tfGolos.getText();  j[4] = tfAssist.getText();
+            j[5] = tfCA.getText();     j[6] = tfCV.getText();
+            d.dispose(); recarregar();
+        });
+        p.add(btnGuardar);
+        d.setVisible(true);
+    }
+
+    // ── Utilitários ───────────────────────────────────────────────────────
+
+    private void recarregar() {
+        contentPanel.removeAll();
+        construirConteudo();
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private JDialog novoDialog(String titulo, int w, int h) {
+        JDialog d = new JDialog(this, titulo, true);
+        d.setSize(w, h); d.setLocationRelativeTo(this); d.setResizable(false);
+        JPanel p = new JPanel(null);
+        p.setBackground(OrganizadorMainView.AZUL_FUNDO);
+        p.setPreferredSize(new Dimension(w - 20, h + 50));
+        JScrollPane scroll = new JScrollPane(p);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(OrganizadorMainView.AZUL_FUNDO);
+        d.add(scroll);
+        return d;
+    }
+
+    private JPanel getPainel(JDialog d) {
+        return (JPanel) ((JScrollPane) d.getContentPane().getComponent(0)).getViewport().getView();
+    }
+}
