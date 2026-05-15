@@ -68,9 +68,9 @@ public class ClassificacoesView extends AdeptoBaseView {
         p.setPreferredSize(new Dimension(0, 20));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        String[] cols = {"Equipa", "J", "V", "E", "D", "Pts"};
-        int[] x       = {10,       170, 210, 245, 280, 310};
-        int[] w       = {160,       30,  30,  30,  30,  40};
+        String[] cols = {"Equipa", "J", "V", "E", "D", "Pts","Forma"};
+        int[] x       = {10,       170, 210, 245, 280, 310,353};
+        int[] w       = {160,       30,  30,  30,  30,  40,60};
 
         for (int i = 0; i < cols.length; i++) {
             JLabel l = new JLabel(cols[i], i == 0 ? SwingConstants.LEFT : SwingConstants.CENTER);

@@ -6,7 +6,9 @@ import pt.ipleiria.estg.dei.esoft.Organizador.OrganizadorMainView;
 
 import javax.swing.*;
 import java.awt.*;
-
+/*
+*User vai ter acesso a tudo, dps escolhe que secção/funcionalidades quer tomar
+*/
 public class LoginView_v2 extends JFrame {
 
     public LoginView_v2() {
@@ -35,7 +37,7 @@ public class LoginView_v2 extends JFrame {
 
         // Botão Login Adepto
 
-        JButton botaoLoginFan = new JButton("Entrar como Adepto");
+        JButton botaoLoginFan = new JButton("Central de Jogos");
         botaoLoginFan.setFont(new Font("Arial", Font.BOLD, 15));
         botaoLoginFan.setBackground(new Color(255, 200, 0));
         botaoLoginFan.setForeground(new Color(15, 32, 65));
@@ -62,7 +64,7 @@ public class LoginView_v2 extends JFrame {
 
 
         // Botão Login Editor
-        JButton botaoLoginEditor = new JButton("Entrar como Editor");
+        JButton botaoLoginEditor = new JButton("Redação");
         botaoLoginEditor.setFont(new Font("Arial", Font.BOLD, 15));
         botaoLoginEditor.setBackground(new Color(255, 200, 0));
         botaoLoginEditor.setForeground(new Color(15, 32, 65));
@@ -79,7 +81,7 @@ public class LoginView_v2 extends JFrame {
 
         // Botão Login Organizador
 
-        JButton botaoLoginOrganizer = new JButton("Entrar como Organizador");
+        JButton botaoLoginOrganizer = new JButton("Painel de Controlo");
         botaoLoginOrganizer.setFont(new Font("Arial", Font.BOLD, 15));
         botaoLoginOrganizer.setBackground(new Color(255, 200, 0));
         botaoLoginOrganizer.setForeground(new Color(15, 32, 65));
@@ -90,7 +92,7 @@ public class LoginView_v2 extends JFrame {
         mainPanel.add(botaoLoginOrganizer);
             botaoLoginOrganizer.addActionListener(e -> {
                 dispose();
-                new OrganizadorMainView(); // quando existir
+                new OrganizadorMainView();
             });
 
         add(mainPanel);
