@@ -51,8 +51,8 @@ public class OrganizadorMainView extends JFrame {
 
         // ── 3 cards de navegação ──────────────────────────────────────────
         String[][] opcoes = {
-                {" Gestão Desportiva e de Equipas", "Equipas, plantéis e estádios"},
-                {" Gestão de Jogos",                "Calendário, resultados, ocorrências e jogadores"},
+                {" Gestão Desportiva e de Equipas", "Equipas, plantéis e gestão de jogadores"},
+                {" Gestão de Jogos",                "Calendário, resultados, ocorrências, estatísticas e estádios"},
                 {" Gestão de Bilheteira",            "Preços, lugares e relatórios de vendas"},
         };
 

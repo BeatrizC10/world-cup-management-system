@@ -43,6 +43,13 @@ public class GestaoJogosView extends OrganizadorBaseView {
             new String[]{"B. Fernandes",       "Portugal",  "MC", "1", "3", "1", "0"},
             new String[]{"L. Modrić",          "Croácia",   "MC", "2", "1", "2", "0"}
     ));
+    // {nome, cidade, capacidade, disponível}
+    private final List<String[]> estadios = new ArrayList<>(List.of(
+            new String[]{"Lusail Stadium",  "Lusail",   "89000", "Sim"},
+            new String[]{"Al Bayt Stadium", "Al Khor",  "60000", "Sim"},
+            new String[]{"Education City",  "Al Rayyan","45000", "Não"},
+            new String[]{"Khalifa Stadium", "Doha",     "45000", "Sim"}
+    ));
 
     public GestaoJogosView() {
         super("Gestão de Jogos", 580, 700);
@@ -63,7 +70,7 @@ public class GestaoJogosView extends OrganizadorBaseView {
             contentPanel.add(espacamento(8));
         }
         //SORTEIOS FIXME ---------------------------
-        contentPanel.add(secaoTitulo("Fase de Grupos — Sorteio"));
+        contentPanel.add(secaoTitulo("Sorteio"));
         contentPanel.add(painelSorteio());
         contentPanel.add(espacamento(12));
 
@@ -74,26 +81,14 @@ public class GestaoJogosView extends OrganizadorBaseView {
         }
         
         //───────────────────
-
-        // ── Jogadores ─────────────────────────────────────────────────────
-        contentPanel.add(secaoTitulo("Dados de Jogadores"));
-        contentPanel.add(cabecalhoJogadores());
-        contentPanel.add(espacamento(4));
-        for (String[] j : jogadores) {
-            contentPanel.add(linhaJogador(j));
-            contentPanel.add(espacamento(4));
+        // ── Estádios ──────────────────────────────────────────────────────
+        contentPanel.add(secaoTitulo("Estádios"));
+        contentPanel.add(botaoAdicionar("+ Adicionar Estádio", this::dialogAdicionarEstadio));
+        contentPanel.add(espacamento(8));
+        for (String[] est : estadios) {
+            contentPanel.add(cardEstadio(est));
+            contentPanel.add(espacamento(6));
         }
-
-        contentPanel.add(espacamento(2));
-        JLabel lLegenda = new JLabel("Legenda:  G – Golos  |  A – Assistências  |  CA – Cartão Amarelo  |  CV – Cartão Vermelho");
-        lLegenda.setFont(new Font("Arial", Font.ITALIC, 10));
-        lLegenda.setForeground(OrganizadorMainView.CINZA_TEXTO);
-        lLegenda.setAlignmentX(Component.LEFT_ALIGNMENT);
-        lLegenda.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
-        contentPanel.add(lLegenda);
-
-
-        
     }
 
     // ── Botão auxiliar de topo de secção ──────────────────────────────────
@@ -414,6 +409,98 @@ public class GestaoJogosView extends OrganizadorBaseView {
             jogo[7] = tfCasa.getText();
             jogo[8] = tfFora.getText();
             jogo[6] = (String) cbEstado.getSelectedItem();
+            d.dispose(); recarregar();
+        });
+        p.add(btnGuardar);
+        d.setVisible(true);
+    }
+    private JPanel cardEstadio(String[] est) {
+        JPanel card = novoCard(72);
+
+        JLabel lNome = new JLabel(est[0]);
+        lNome.setFont(new Font("Arial", Font.BOLD, 13));
+        lNome.setForeground(OrganizadorMainView.BRANCO);
+        lNome.setBounds(16, 8, 250, 22);
+        card.add(lNome);
+
+        JLabel lCidade = new JLabel(est[1]);
+        lCidade.setFont(new Font("Arial", Font.PLAIN, 11));
+        lCidade.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lCidade.setBounds(16, 30, 180, 16);
+        card.add(lCidade);
+
+        JLabel lCap = new JLabel("Cap: " + est[2]);
+        lCap.setFont(new Font("Arial", Font.PLAIN, 11));
+        lCap.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lCap.setBounds(16, 50, 140, 16);
+        card.add(lCap);
+
+        Color dispCor = est[3].equals("Sim") ? new Color(30, 160, 80) : new Color(220, 80, 60);
+        JLabel lDisp = new JLabel("● " + (est[3].equals("Sim") ? "Disponível" : "Indisponível"));
+        lDisp.setFont(new Font("Arial", Font.BOLD, 11));
+        lDisp.setForeground(dispCor);
+        lDisp.setBounds(200, 30, 140, 16);
+        card.add(lDisp);
+
+        JButton btnEditar = botaoAmarelo("Editar", 380, 22, 80, 28);
+        btnEditar.addActionListener(e -> dialogEditarEstadio(est));
+        card.add(btnEditar);
+
+        JButton btnEliminar = botaoVermelho("X", 470, 22, 44, 28);
+        btnEliminar.addActionListener(e -> {
+            int conf = JOptionPane.showConfirmDialog(this,
+                    "Eliminar o estádio \"" + est[0] + "\"?",
+                    "Confirmar Eliminação", JOptionPane.YES_NO_OPTION);
+            if (conf == JOptionPane.YES_OPTION) { estadios.remove(est); recarregar(); }
+        });
+        card.add(btnEliminar);
+
+        return card;
+    }
+
+    private void dialogAdicionarEstadio() {
+        JDialog d = novoDialog("Adicionar Estádio", 380, 300);
+        JPanel p = getPainel(d);
+
+        JTextField tfNome   = campoTexto("Nome", 20, 20, 300, 30);
+        JTextField tfCidade = campoTexto("Cidade", 20, 70, 200, 30);
+        JTextField tfCap    = campoTexto("Capacidade", 20, 120, 140, 30);
+
+        p.add(labelCampo("Nome", 20, 5));         p.add(tfNome);
+        p.add(labelCampo("Cidade", 20, 55));      p.add(tfCidade);
+        p.add(labelCampo("Capacidade", 20, 105)); p.add(tfCap);
+
+        JButton btnGuardar = botaoAmarelo("Guardar", 20, 170, 120, 32);
+        btnGuardar.addActionListener(e -> {
+            estadios.add(new String[]{tfNome.getText(), tfCidade.getText(), tfCap.getText(), "Sim"});
+            d.dispose(); recarregar();
+        });
+        p.add(btnGuardar);
+        d.setVisible(true);
+    }
+
+    private void dialogEditarEstadio(String[] est) {
+        JDialog d = novoDialog("Editar — " + est[0], 380, 280);
+        JPanel p = getPainel(d);
+
+        JTextField tfCidade = campoTexto(est[1], 20, 20, 200, 30); tfCidade.setText(est[1]);
+        JTextField tfCap    = campoTexto(est[2], 20, 70, 140, 30); tfCap.setText(est[2]);
+
+        String[] dispOpc = {"Sim", "Não"};
+        JComboBox<String> cbDisp = new JComboBox<>(dispOpc);
+        cbDisp.setSelectedItem(est[3]);
+        cbDisp.setBackground(new Color(30, 55, 100));
+        cbDisp.setForeground(OrganizadorMainView.BRANCO);
+        cbDisp.setBounds(20, 120, 120, 30);
+
+        p.add(labelCampo("Cidade", 20, 5));       p.add(tfCidade);
+        p.add(labelCampo("Capacidade", 20, 55));  p.add(tfCap);
+        p.add(labelCampo("Disponível", 20, 105)); p.add(cbDisp);
+
+        JButton btnGuardar = botaoAmarelo("Guardar", 20, 170, 120, 32);
+        btnGuardar.addActionListener(e -> {
+            est[1] = tfCidade.getText(); est[2] = tfCap.getText();
+            est[3] = (String) cbDisp.getSelectedItem();
             d.dispose(); recarregar();
         });
         p.add(btnGuardar);
