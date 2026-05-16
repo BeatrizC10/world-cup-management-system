@@ -28,7 +28,7 @@ public class ClassificacoesView extends AdeptoBaseView {
     };
 
     public ClassificacoesView() {
-        super("Classificações", 460, 640);
+        super("Classificações", 500, 640);
         construirConteudo();
         setVisible(true);
     }
@@ -68,9 +68,9 @@ public class ClassificacoesView extends AdeptoBaseView {
         p.setPreferredSize(new Dimension(0, 20));
         p.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        String[] cols = {"Equipa", "J", "V", "E", "D", "Pts","Forma"};
-        int[] x       = {10,       170, 210, 245, 280, 310,353};
-        int[] w       = {160,       30,  30,  30,  30,  40,60};
+        String[] cols = {"Equipa", "J", "V", "E", "D", "GM", "GS", "DG", "Pts", "Forma"};
+        int[]    x    = {10, 155, 185, 210, 235, 262, 290, 318, 348, 385};
+        int[]    w    = {140, 28, 28, 28, 28, 28, 28, 28, 35, 55};
 
         for (int i = 0; i < cols.length; i++) {
             JLabel l = new JLabel(cols[i], i == 0 ? SwingConstants.LEFT : SwingConstants.CENTER);
@@ -101,7 +101,7 @@ public class ClassificacoesView extends AdeptoBaseView {
 
         // J V E D
         int[] vals = {1, 2, 3, 4};
-        int[] xs   = {178, 213, 248, 283};
+        int[] xs   = {155, 185, 210, 235};
         for (int i = 0; i < vals.length; i++) {
             JLabel l = new JLabel(d[vals[i]], SwingConstants.CENTER);
             l.setFont(new Font("Arial", Font.PLAIN, 12));
@@ -109,19 +109,42 @@ public class ClassificacoesView extends AdeptoBaseView {
             l.setBounds(xs[i], 10, 28, 22);
             card.add(l);
         }
+        // GM
+        JLabel lGM = new JLabel(d[5], SwingConstants.CENTER);
+        lGM.setFont(new Font("Arial", Font.PLAIN, 12));
+        lGM.setForeground(AdeptoMainView.CINZA_TEXTO);
+        lGM.setBounds(262, 10, 28, 22);
+        card.add(lGM);
+
+        // GS
+        JLabel lGS = new JLabel(d[6], SwingConstants.CENTER);
+        lGS.setFont(new Font("Arial", Font.PLAIN, 12));
+        lGS.setForeground(AdeptoMainView.CINZA_TEXTO);
+        lGS.setBounds(290, 10, 28, 22);
+        card.add(lGS);
+
+        // DG
+        int dg = Integer.parseInt(d[5]) - Integer.parseInt(d[6]);
+        String dgStr = dg > 0 ? "+" + dg : String.valueOf(dg);
+        JLabel lDG = new JLabel(dgStr, SwingConstants.CENTER);
+        lDG.setFont(new Font("Arial", Font.PLAIN, 12));
+        lDG.setForeground(dg > 0 ? new Color(30, 160, 80) : dg < 0 ? new Color(220, 80, 60) : AdeptoMainView.CINZA_TEXTO);
+        lDG.setBounds(318, 10, 28, 22);
+
+        card.add(lDG);
 
         // Pontos
         JLabel lPts = new JLabel(d[7], SwingConstants.CENTER);
         lPts.setFont(new Font("Arial", Font.BOLD, 14));
         lPts.setForeground(AdeptoMainView.AMARELO);
-        lPts.setBounds(325, 10, 40, 22);
+        lPts.setBounds(348, 10, 35, 22);
         card.add(lPts);
 
         // Forma
         JLabel lForma = new JLabel(d[8]);
         lForma.setFont(new Font("Arial", Font.PLAIN, 10));
         lForma.setForeground(AdeptoMainView.CINZA_TEXTO);
-        lForma.setBounds(370, 10, 50, 22);
+        lForma.setBounds(395, 10, 55, 22);
         card.add(lForma);
 
         return card;

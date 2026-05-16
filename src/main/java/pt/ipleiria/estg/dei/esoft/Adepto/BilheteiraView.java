@@ -78,6 +78,12 @@ public class BilheteiraView extends AdeptoBaseView {
         lLugares.setBounds(16, 84, 140, 14);
         card.add(lLugares);
 
+        JLabel lComprar = new JLabel("Comprar");
+        lComprar.setFont(new Font("Arial", Font.BOLD, 10));
+        lComprar.setForeground(AdeptoMainView.CINZA_TEXTO);
+        lComprar.setBounds(255, 6, 142, 14);
+        card.add(lComprar);
+
         JButton btnNormal = new JButton("Normal");
         btnNormal.setFont(new Font("Arial", Font.BOLD, 11));
         btnNormal.setBackground(AdeptoMainView.AMARELO);
@@ -85,7 +91,7 @@ public class BilheteiraView extends AdeptoBaseView {
         btnNormal.setFocusPainted(false);
         btnNormal.setBorderPainted(false);
         btnNormal.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnNormal.setBounds(255, 20, 80, 28);
+        btnNormal.setBounds(255, 22, 80, 28);
         btnNormal.addActionListener(e -> iniciarCompra(jogo, "Normal"));
         card.add(btnNormal);
 
@@ -96,7 +102,7 @@ public class BilheteiraView extends AdeptoBaseView {
         btnVIP.setFocusPainted(false);
         btnVIP.setBorderPainted(false);
         btnVIP.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnVIP.setBounds(345, 20, 52, 28);
+        btnVIP.setBounds(345, 22, 52, 28);
         btnVIP.addActionListener(e -> iniciarCompra(jogo, "VIP"));
         card.add(btnVIP);
 

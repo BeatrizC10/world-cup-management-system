@@ -80,7 +80,7 @@ public class EquipasView extends AdeptoBaseView {
         card.add(lSel);
 
         // Stats
-        JLabel lStats = new JLabel("Golos:" + eq[3] + "   Clean Sheets:" + eq[4]);
+        JLabel lStats = new JLabel("Golos Marcados:" + eq[3] + "   Golos Sofridos:" + eq[4]);
         lStats.setFont(new Font("Arial", Font.PLAIN, 11));
         lStats.setForeground(AdeptoMainView.CINZA_TEXTO);
         lStats.setBounds(180, 30, 240, 16);

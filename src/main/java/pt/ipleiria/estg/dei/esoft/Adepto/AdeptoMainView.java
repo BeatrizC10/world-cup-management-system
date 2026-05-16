@@ -65,7 +65,7 @@ public class AdeptoMainView extends JFrame {
             y += 70;
         }
 
-        JLabel logout = new JLabel("← Sair da conta", SwingConstants.LEFT);
+        JLabel logout = new JLabel("← Sair", SwingConstants.LEFT);
         logout.setFont(new Font("Arial", Font.PLAIN, 12));
         logout.setForeground(CINZA_TEXTO);
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));

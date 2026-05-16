@@ -4,12 +4,29 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-
+import java.util.Map;
+import java.util.Collections;
 /**
  * Vista de Gestão de Jogos do Organizador
  */
 public class GestaoJogosView extends OrganizadorBaseView {
+    //SORTEIO FIXME
+    // Grupos atuais: chave = nome do grupo, valor = lista de equipas
+    private final Map<String, List<String>> grupos = new LinkedHashMap<>();
+
+    // Equipas ainda não sorteadas
+    private final List<String> equipasPorSortear = new ArrayList<>(List.of(
+            "Portugal", "Brasil", "França", "Espanha",
+            "Alemanha", "Japão", "EUA", "Marrocos",
+            "Argentina", "Inglaterra", "Itália", "Holanda",
+            "Bélgica", "Croácia", "Senegal", "Austrália"
+    ));
+
+    private static final int EQUIPAS_POR_GRUPO = 4;
+    private static final String[] NOMES_GRUPOS = {"A","B","C","D","E","F","G","H"};
+    //----------------------------------------
 
     // {equipaCasa, equipaFora, data, hora, estádio, árbitro, estado, resultCasa, resultFora}
     private final List<String[]> jogos = new ArrayList<>(List.of(
@@ -45,6 +62,18 @@ public class GestaoJogosView extends OrganizadorBaseView {
             contentPanel.add(cardJogo(jogo));
             contentPanel.add(espacamento(8));
         }
+        //SORTEIOS FIXME ---------------------------
+        contentPanel.add(secaoTitulo("Fase de Grupos — Sorteio"));
+        contentPanel.add(painelSorteio());
+        contentPanel.add(espacamento(12));
+
+        // Se já houver grupos sorteados, mostrá-los
+        if (!grupos.isEmpty()) {
+            contentPanel.add(secaoTitulo("Grupos Atuais"));
+            contentPanel.add(painelGrupos());
+        }
+        
+        //───────────────────
 
         // ── Jogadores ─────────────────────────────────────────────────────
         contentPanel.add(secaoTitulo("Dados de Jogadores"));
@@ -62,6 +91,9 @@ public class GestaoJogosView extends OrganizadorBaseView {
         lLegenda.setAlignmentX(Component.LEFT_ALIGNMENT);
         lLegenda.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
         contentPanel.add(lLegenda);
+
+
+        
     }
 
     // ── Botão auxiliar de topo de secção ──────────────────────────────────
@@ -221,6 +253,130 @@ public class GestaoJogosView extends OrganizadorBaseView {
         return card;
     }
 
+    //SORTEIO FIXME
+    private JPanel painelSorteio() {
+        JPanel card = novoCard(90);
+
+        JLabel lDesc = new JLabel("Distribui aleatoriamente as equipas pelos grupos.");
+        lDesc.setFont(new Font("Arial", Font.PLAIN, 12));
+        lDesc.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lDesc.setBounds(16, 10, 400, 18);
+        card.add(lDesc);
+
+        JLabel lEquipas = new JLabel("Equipas por sortear: " + equipasPorSortear.size());
+        lEquipas.setFont(new Font("Arial", Font.PLAIN, 11));
+        lEquipas.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        lEquipas.setBounds(16, 30, 300, 16);
+        card.add(lEquipas);
+
+        JButton btnSortear = botaoAmarelo("Realizar Sorteio", 16, 52, 150, 30);
+        btnSortear.addActionListener(e -> realizarSorteio());
+        card.add(btnSortear);
+
+        JButton btnReset = botaoVermelho("Reiniciar", 180, 52, 100, 30);
+        btnReset.addActionListener(e -> {
+            int conf = JOptionPane.showConfirmDialog(this,
+                    "Tens a certeza que queres reiniciar o sorteio?\nTodos os grupos serão apagados.",
+                    "Confirmar Reinício", JOptionPane.YES_NO_OPTION);
+            if (conf == JOptionPane.YES_OPTION) {
+                grupos.clear();
+                equipasPorSortear.addAll(List.of(
+                        "Portugal", "Brasil", "França", "Espanha",
+                        "Alemanha", "Japão", "EUA", "Marrocos",
+                        "Argentina", "Inglaterra", "Itália", "Holanda",
+                        "Bélgica", "Croácia", "Senegal", "Austrália"
+                ));
+                recarregar();
+            }
+        });
+        card.add(btnReset);
+
+        return card;
+    }
+    private void realizarSorteio() {
+        if (equipasPorSortear.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Todas as equipas já foram sorteadas!",
+                    "Sorteio", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        int conf = JOptionPane.showConfirmDialog(this,
+                "Realizar sorteio com " + equipasPorSortear.size() + " equipas?\n" +
+                        "Serão criados " + (equipasPorSortear.size() / EQUIPAS_POR_GRUPO) + " grupos de " + EQUIPAS_POR_GRUPO + " equipas.",
+                "Confirmar Sorteio", JOptionPane.YES_NO_OPTION);
+        if (conf != JOptionPane.YES_OPTION) return;
+
+        // Baralhamento aleatório
+        List<String> copia = new ArrayList<>(equipasPorSortear);
+        Collections.shuffle(copia);
+
+        // Distribuir pelos grupos
+        grupos.clear();
+        int grupoIdx = 0;
+        for (int i = 0; i < copia.size(); i++) {
+            if (i % EQUIPAS_POR_GRUPO == 0) {
+                grupos.put("Grupo " + NOMES_GRUPOS[grupoIdx], new ArrayList<>());
+                grupoIdx++;
+            }
+            String nomeGrupo = "Grupo " + NOMES_GRUPOS[grupoIdx - 1];
+            grupos.get(nomeGrupo).add(copia.get(i));
+        }
+
+        equipasPorSortear.clear();
+
+        // Mostrar resultado do sorteio
+        StringBuilder sb = new StringBuilder("Resultado do Sorteio:\n\n");
+        for (Map.Entry<String, List<String>> entry : grupos.entrySet()) {
+            sb.append("▸ ").append(entry.getKey()).append(":\n");
+            for (String eq : entry.getValue()) {
+                sb.append("     • ").append(eq).append("\n");
+            }
+            sb.append("\n");
+        }
+
+        JTextArea ta = new JTextArea(sb.toString());
+        ta.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        ta.setEditable(false);
+        ta.setBackground(new Color(15, 32, 65));
+        ta.setForeground(new Color(200, 200, 200));
+
+        JScrollPane scroll = new JScrollPane(ta);
+        scroll.setPreferredSize(new Dimension(340, 300));
+
+        JOptionPane.showMessageDialog(this, scroll, "Sorteio Realizado ✓", JOptionPane.PLAIN_MESSAGE);
+
+        recarregar();
+    }
+    private JPanel painelGrupos() {
+        int altura = grupos.size() * (20 + EQUIPAS_POR_GRUPO * 22 + 16);
+        JPanel card = novoCard(altura);
+
+        int y = 10;
+        for (Map.Entry<String, List<String>> entry : grupos.entrySet()) {
+            // Título do grupo
+            JLabel lGrupo = new JLabel(entry.getKey());
+            lGrupo.setFont(new Font("Arial", Font.BOLD, 12));
+            lGrupo.setForeground(OrganizadorMainView.AMARELO);
+            lGrupo.setBounds(16, y, 200, 18);
+            card.add(lGrupo);
+            y += 20;
+
+            // Equipas do grupo
+            for (String eq : entry.getValue()) {
+                JLabel lEq = new JLabel("• " + eq);
+                lEq.setFont(new Font("Arial", Font.PLAIN, 12));
+                lEq.setForeground(OrganizadorMainView.BRANCO);
+                lEq.setBounds(32, y, 300, 20);
+                card.add(lEq);
+                y += 22;
+            }
+            y += 10;
+        }
+
+        return card;
+    }
+ //----------------------------------
     // ── Diálogos ──────────────────────────────────────────────────────────
 
     private void dialogEditarResultado(String[] jogo) {

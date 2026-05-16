@@ -30,6 +30,18 @@ public class EstatisticasView extends AdeptoBaseView {
             {"D. Luiz",       "Brasil",   "1"},
     };
 
+    // {equipa, ataques, defesas, posseMédia, cartõesA, cartõesV}
+    private static final String[][] STATS_EQUIPA = {
+            {"Portugal",  "187", "134", "56%", "3", "0"},
+            {"Brasil",    "156", "121", "48%", "2", "0"},
+            {"França",    "142", "118", "51%", "4", "1"},
+            {"Espanha",   "201", "98",  "62%", "1", "0"},
+            {"Alemanha",  "165", "130", "49%", "3", "0"},
+            {"Marrocos",  "98",  "167", "38%", "5", "1"},
+            {"Japão",     "112", "145", "41%", "2", "0"},
+            {"EUA",       "89",  "158", "36%", "4", "1"},
+    };
+
     // Destaque da jornada
     private static final String DESTAQUE_NOME   = "Cristiano Ronaldo";
     private static final String DESTAQUE_EQUIPA = "Portugal";
@@ -74,6 +86,13 @@ public class EstatisticasView extends AdeptoBaseView {
         contentPanel.add(espacamento(4));
         for (int i = 0; i < CARTOES.length; i++) {
             contentPanel.add(linhaRanking(CARTOES[i], i + 1));
+            contentPanel.add(espacamento(6));
+        }
+        contentPanel.add(secaoTitulo("Estatísticas por Equipa"));
+        contentPanel.add(cabecalhoEquipas());
+        contentPanel.add(espacamento(4));
+        for (String[] eq : STATS_EQUIPA) {
+            contentPanel.add(linhaEquipa(eq));
             contentPanel.add(espacamento(6));
         }
     }
@@ -121,6 +140,26 @@ public class EstatisticasView extends AdeptoBaseView {
         p.add(l1); p.add(l2); p.add(l3);
         return p;
     }
+    private JPanel cabecalhoEquipas() {
+        JPanel p = new JPanel(null);
+        p.setOpaque(false);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 18));
+        p.setPreferredSize(new Dimension(0, 18));
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        String[] cols = {"Equipa",   "Ataques", "Defesas", "Posse", "C.A", "C.V"};
+        int[]    xs   = {10,          130,       190,       255,     320,   355};
+        int[]    ws   = {115,         55,        60,        60,      30,    30};
+
+        for (int i = 0; i < cols.length; i++) {
+            JLabel l = new JLabel(cols[i], i == 0 ? SwingConstants.LEFT : SwingConstants.CENTER);
+            l.setFont(new Font("Arial", Font.BOLD, 10));
+            l.setForeground(AdeptoMainView.AMARELO);
+            l.setBounds(xs[i], 0, ws[i], 18);
+            p.add(l);
+        }
+        return p;
+    }
 
     private JPanel linhaRanking(String[] d, int pos) {
         JPanel card = novoCard(42);
@@ -148,6 +187,53 @@ public class EstatisticasView extends AdeptoBaseView {
         lVal.setForeground(AdeptoMainView.AMARELO);
         lVal.setBounds(355, 10, 45, 22);
         card.add(lVal);
+
+        return card;
+    }
+
+    private JPanel linhaEquipa(String[] eq) {
+        JPanel card = novoCard(42);
+
+        JLabel lNome = new JLabel(eq[0]);
+        lNome.setFont(new Font("Arial", Font.BOLD, 13));
+        lNome.setForeground(AdeptoMainView.BRANCO);
+        lNome.setBounds(10, 10, 115, 22);
+        card.add(lNome);
+
+        // Ataques
+        JLabel lAtq = new JLabel(eq[1], SwingConstants.CENTER);
+        lAtq.setFont(new Font("Arial", Font.PLAIN, 12));
+        lAtq.setForeground(AdeptoMainView.CINZA_TEXTO);
+        lAtq.setBounds(130, 10, 55, 22);
+        card.add(lAtq);
+
+        // Defesas
+        JLabel lDef = new JLabel(eq[2], SwingConstants.CENTER);
+        lDef.setFont(new Font("Arial", Font.PLAIN, 12));
+        lDef.setForeground(AdeptoMainView.CINZA_TEXTO);
+        lDef.setBounds(190, 10, 60, 22);
+        card.add(lDef);
+
+        // Posse média
+        JLabel lPosse = new JLabel(eq[3], SwingConstants.CENTER);
+        lPosse.setFont(new Font("Arial", Font.BOLD, 12));
+        lPosse.setForeground(AdeptoMainView.AMARELO);
+        lPosse.setBounds(255, 10, 60, 22);
+        card.add(lPosse);
+
+        // Cartões Amarelos
+        JLabel lCA = new JLabel(eq[4], SwingConstants.CENTER);
+        lCA.setFont(new Font("Arial", Font.BOLD, 12));
+        lCA.setForeground(new Color(255, 200, 0));
+        lCA.setBounds(320, 10, 30, 22);
+        card.add(lCA);
+
+        // Cartões Vermelhos
+        JLabel lCV = new JLabel(eq[5], SwingConstants.CENTER);
+        lCV.setFont(new Font("Arial", Font.BOLD, 12));
+        lCV.setForeground(new Color(220, 80, 60));
+        lCV.setBounds(355, 10, 30, 22);
+        card.add(lCV);
 
         return card;
     }

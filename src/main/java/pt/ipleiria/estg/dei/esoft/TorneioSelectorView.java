@@ -84,7 +84,7 @@ public class TorneioSelectorView extends JFrame {
         root.add(scroll, BorderLayout.CENTER);
 
         // ── Rodapé ────────────────────────────────────────────────────────
-        JLabel logout = new JLabel("← Sair da conta");
+        JLabel logout = new JLabel("← Sair");
         logout.setFont(new Font("Arial", Font.PLAIN, 12));
         logout.setForeground(CINZA_TEXTO);
         logout.setCursor(new Cursor(Cursor.HAND_CURSOR));

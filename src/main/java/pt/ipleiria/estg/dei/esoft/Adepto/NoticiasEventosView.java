@@ -22,7 +22,7 @@ public class NoticiasEventosView extends AdeptoBaseView {
                     "A cerimónia de abertura decorreu no Lusail Stadium com um espetáculo de luz e som."},
     };
 
-    private static final String[] FILTROS = {"Todos", "Portugal", "Espanha", "Alemanha", "Eventos"};
+    private static final String[] FILTROS = {"Todos", "Por Jogo", "Por País", "Por Eventos"};
     private String filtroAtivo = "Todos";
 
     public NoticiasEventosView() {
