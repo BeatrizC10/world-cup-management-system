@@ -69,7 +69,7 @@ public class PontuacaoJogosView extends AdeptoBaseView {
         lInfo.setBounds(108, 12, 260, 18);
         card.add(lInfo);
 
-        // Equipa casa
+        // Equipa 1
         JLabel lCasa = new JLabel(j[0], SwingConstants.RIGHT);
         lCasa.setFont(new Font("Arial", Font.BOLD, 14));
         lCasa.setForeground(AdeptoMainView.BRANCO);
@@ -83,7 +83,7 @@ public class PontuacaoJogosView extends AdeptoBaseView {
         lResult.setBounds(148, 36, 80, 30);
         card.add(lResult);
 
-        // Equipa fora
+        // Equipa 2
         JLabel lFora = new JLabel(j[2], SwingConstants.LEFT);
         lFora.setFont(new Font("Arial", Font.BOLD, 14));
         lFora.setForeground(AdeptoMainView.BRANCO);
