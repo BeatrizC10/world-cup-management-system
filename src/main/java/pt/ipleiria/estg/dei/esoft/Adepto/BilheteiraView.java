@@ -78,7 +78,7 @@ public class BilheteiraView extends AdeptoBaseView {
         lLugares.setBounds(16, 84, 140, 14);
         card.add(lLugares);
 
-        JLabel lComprar = new JLabel("Comprar");
+        JLabel lComprar = new JLabel("Comprar: ");
         lComprar.setFont(new Font("Arial", Font.BOLD, 10));
         lComprar.setForeground(AdeptoMainView.CINZA_TEXTO);
         lComprar.setBounds(255, 6, 142, 14);

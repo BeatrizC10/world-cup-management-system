@@ -262,7 +262,7 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
     private void dialogPlantelJogadores(String nomeEquipa) {
         List<String[]> plantel = jogadoresPorEquipa.computeIfAbsent(nomeEquipa, k -> new ArrayList<>());
 
-        JDialog d = novoDialog("Plantel — " + nomeEquipa, 520, 500);
+        JDialog d = novoDialog("Plantel — " + nomeEquipa, 580, 500);
         JPanel p = getPainel(d);
 
         // Botão adicionar jogador
@@ -330,7 +330,7 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
         btnEditar.addActionListener(e -> dialogEditarJogadorPlantel(j, nomeEquipa, plantel, d));
         p.add(btnEditar);
 
-        JButton btnRemover = botaoVermelho("X", 488, y, 24, 24);
+        JButton btnRemover = botaoVermelho("x", 488, y, 40, 24);
         btnRemover.addActionListener(e -> {
             int conf = JOptionPane.showConfirmDialog(d,
                     "Remover " + j[0] + " do plantel?",
