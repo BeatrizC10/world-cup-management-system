@@ -1,5 +1,5 @@
 
-package pt.ipleiria.estg.dei.esoft;
+package pt.ipleiria.estg.dei.esoft.modelo;
 
 import java.util.LinkedList;
 import java.util.List;

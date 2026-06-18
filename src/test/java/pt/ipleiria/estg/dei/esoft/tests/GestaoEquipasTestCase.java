@@ -2,8 +2,8 @@ package pt.ipleiria.estg.dei.esoft.tests;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import pt.ipleiria.estg.dei.esoft.Equipa;
-import pt.ipleiria.estg.dei.esoft.GestaoEquipas;
+import pt.ipleiria.estg.dei.esoft.modelo.Equipa;
+import pt.ipleiria.estg.dei.esoft.modelo.GestaoEquipas;
 
 import static org.junit.jupiter.api.Assertions.*;
 
