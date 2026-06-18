@@ -12,11 +12,14 @@ import java.util.List;
 public class GestaoBilheteiraView extends OrganizadorBaseView {
 
     // {jogo, estádio, fase, preçoNormal, preçoVIP, lugaresTotal, lugaresVendidos} -> ver isto de novo
-    private final List<String[]> configuracoes = new ArrayList<>(List.of(
-            new String[]{"Portugal vs Brasil",  "Lusail Stadium",  "Fase de Grupos",   "80",  "250", "89000", "12450"},
-            new String[]{"França vs Espanha",   "Al Bayt Stadium", "Fase de Grupos",   "80",  "250", "60000", "8200"},
-            new String[]{"Portugal vs França",  "Education City",  "Quartos de Final", "150", "500", "45000", "38900"}
-    ));
+    //private final List<String[]> configuracoes = new ArrayList<>(List.of(
+    //        new String[]{"Portugal vs Brasil",  "Lusail Stadium",  "Fase de Grupos",   "80",  "250", "89000", "12450"},
+    //        new String[]{"França vs Espanha",   "Al Bayt Stadium", "Fase de Grupos",   "80",  "250", "60000", "8200"},
+    //        new String[]{"Portugal vs França",  "Education City",  "Quartos de Final", "150", "500", "45000", "38900"}
+    //));
+
+    // Em vez do array fixo local, fica na instância global partilhada:
+    private final List<String[]> configuracoes = SistemaTorneio.getInstance().getConfiguracoesBilheteira();
 
     public GestaoBilheteiraView() {
         super("Gestão de Bilheteira", 560, 700);

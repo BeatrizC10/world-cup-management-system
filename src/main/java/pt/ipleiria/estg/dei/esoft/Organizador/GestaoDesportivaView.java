@@ -16,42 +16,18 @@ import java.util.Map;
 public class GestaoDesportivaView extends OrganizadorBaseView {
 
     // {nome, grupo, selecionador, jogadores}
-    private final List<String[]> equipas = new ArrayList<>(List.of(
-            new String[]{"Portugal",   "A", "Roberto Martínez", "7"},
-            new String[]{"Brasil",     "A", "Dorival Júnior",   "7"},
-            new String[]{"França",     "B", "Didier Deschamps", "7"},
-            new String[]{"Espanha",    "B", "Luis de la Fuente","7"}
-    ));
+    //private final List<String[]> equipas = new ArrayList<>(List.of(
+    //        new String[]{"Portugal",   "A", "Roberto Martínez", "7"},
+    //        new String[]{"Brasil",     "A", "Dorival Júnior",   "7"},
+    //        new String[]{"França",     "B", "Didier Deschamps", "7"},
+    //        new String[]{"Espanha",    "B", "Luis de la Fuente","7"}
+    //));
 
     // Chave = nome da equipa, valor = lista de jogadores
 // Cada jogador: {nome, número, posição, golos, assistências, cartõesA, cartõesV}
-    private final Map<String, List<String[]>> jogadoresPorEquipa = new LinkedHashMap<>(Map.of(
-            "Portugal", new ArrayList<>(List.of(
-                    new String[]{"Diogo Costa",      "1",  "GR", "0", "0", "0", "0"},
-                    new String[]{"Rúben Dias",       "5",  "DC", "0", "1", "1", "0"},
-                    new String[]{"João Cancelo",     "20", "LD", "0", "2", "0", "0"},
-                    new String[]{"Bruno Fernandes",  "8",  "MC", "1", "3", "1", "0"},
-                    new String[]{"Cristiano Ronaldo","7",  "AV", "4", "1", "0", "0"},
-                    new String[]{"Rafael Leão",      "17", "EX", "1", "2", "0", "0"}
-            )),
-            "Brasil", new ArrayList<>(List.of(
-                    new String[]{"Alisson",     "1",  "GR", "0", "0", "0", "0"},
-                    new String[]{"Marquinhos", "4",  "DC", "0", "0", "1", "0"},
-                    new String[]{"Vinicius Jr.","10", "EX", "2", "3", "0", "0"},
-                    new String[]{"Neymar Jr.", "10", "AV", "1", "2", "0", "0"}
-            )),
-            "França", new ArrayList<>(List.of(
-                    new String[]{"Lloris",   "1",  "GR", "0", "0", "0", "0"},
-                    new String[]{"Mbappé",   "10", "AV", "3", "2", "1", "0"},
-                    new String[]{"Griezmann","7",  "MC", "1", "3", "0", "0"}
-            )),
-            "Espanha", new ArrayList<>(List.of(
-                    new String[]{"Unai Simón", "1",  "GR", "0", "0", "0", "0"},
-                    new String[]{"Pedri",      "26", "MC", "1", "2", "0", "0"},
-                    new String[]{"Morata",     "9",  "AV", "3", "1", "1", "0"}
-            ))
-    ));
 
+    private final List<String[]> equipas = SistemaTorneio.getInstance().getEquipas();
+    private final Map<String, List<String[]>> jogadoresPorEquipa = SistemaTorneio.getInstance().getJogadoresPorEquipa();
 
     public GestaoDesportivaView() {
         super("Gestão Desportiva e de Equipas", 580, 700);
@@ -109,7 +85,7 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
             lNome.setBounds(16, y + 8, 220, 22);
             card.add(lNome);
 
-            // Número de jogadores registados
+            // CORREÇÃO: Lê dinamicamente do mapa partilhado para atualizar os contadores
             List<String[]> plantel = jogadoresPorEquipa.getOrDefault(nomeEquipa, new ArrayList<>());
             JLabel lNum = new JLabel(plantel.size() + " jogadores");
             lNum.setFont(new Font("Arial", Font.PLAIN, 11));
@@ -121,11 +97,11 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
             btnVer.addActionListener(e -> dialogPlantelJogadores(nomeEquipa));
             card.add(btnVer);
 
-            y += 40;
+            y += 44;
         }
         return card;
     }
-    private JPanel botaoAdicionar(String texto, Runnable acao) {
+    /*private JPanel botaoAdicionar(String texto, Runnable acao) {
         JPanel p = new JPanel(null);
         p.setOpaque(false);
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
@@ -135,7 +111,7 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
         btn.addActionListener(e -> acao.run());
         p.add(btn);
         return p;
-    }
+    }*/
 
     // ── Cards ──────────────────────────────────────────────────────────────
 
@@ -154,7 +130,9 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
         lGrupo.setBounds(16, 32, 100, 16);
         card.add(lGrupo);
 
-        JLabel lJog = new JLabel(eq[3] + " jogadores");
+        // Atualiza a contagem superior com base no mapa real de atletas
+        List<String[]> plantel = jogadoresPorEquipa.getOrDefault(eq[0], new ArrayList<>());
+        JLabel lJog = new JLabel(plantel.size() + " jogadores");
         lJog.setFont(new Font("Arial", Font.PLAIN, 11));
         lJog.setForeground(OrganizadorMainView.CINZA_TEXTO);
         lJog.setBounds(200, 32, 140, 16);
@@ -171,7 +149,7 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
         card.add(btnEditar);
 
         JButton btnPlantel = botaoAmarelo("Plantel", 380, 38, 80, 26);
-        btnPlantel.addActionListener(e -> dialogPlantel(eq));
+        btnPlantel.addActionListener(e -> dialogPlantelJogadores(eq[0]));
         card.add(btnPlantel);
 
         JButton btnEliminar = botaoVermelho("X", 470, 8, 44, 56);
@@ -179,13 +157,16 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
             int conf = JOptionPane.showConfirmDialog(this,
                     "Eliminar a equipa \"" + eq[0] + "\"?",
                     "Confirmar Eliminação", JOptionPane.YES_NO_OPTION);
-            if (conf == JOptionPane.YES_OPTION) { equipas.remove(eq); recarregar(); }
+            if (conf == JOptionPane.YES_OPTION) {
+                equipas.remove(eq);
+                jogadoresPorEquipa.remove(eq[0]);
+                recarregar();
+            }
         });
         card.add(btnEliminar);
 
         return card;
     }
-
 
     // ── Diálogos de Equipas ───────────────────────────────────────────────
 
@@ -225,9 +206,34 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
 
         JButton btnGuardar = botaoAmarelo("Guardar", 20, 165, 120, 32);
         btnGuardar.addActionListener(e -> {
-            if (tfNome.getText().isBlank()) return;
-            equipas.add(new String[]{tfNome.getText(), tfGrupo.getText(), tfSel.getText(), "0"});
-            d.dispose(); recarregar();
+            String nome = tfNome.getText().trim();
+            String grupo = tfGrupo.getText().trim().toUpperCase();
+            String selecionador = tfSel.getText().trim();
+
+            if (nome.isEmpty() || nome.equals("Nome da equipa") ||
+                    grupo.isEmpty() || grupo.equals("Grupo (ex: A)") ||
+                    selecionador.isEmpty() || selecionador.equals("Selecionador")) {
+
+                JOptionPane.showMessageDialog(d, "Erro: Nome, Grupo e Selecionador são todos de preenchimento obrigatório!", "Campos Inválidos", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Validação de texto para Nome e Selecionador (Sem números)
+            if (!nome.matches("^[a-zA-ZÀ-ÿ\\s]+$") || !selecionador.matches("^[a-zA-ZÀ-ÿ\\s]+$")) {
+                JOptionPane.showMessageDialog(d, "Erro: O Nome da equipa e o Selecionador devem conter apenas letras e espaços!", "Dados Inválidos", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Validação estrita para o Grupo (Apenas uma letra de A a Z)
+            if (!grupo.matches("^[A-Z]$")) {
+                JOptionPane.showMessageDialog(d, "Erro: O Grupo deve ser constituído por apenas uma única letra (ex: A, B, C)!", "Grupo Inválido", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            equipas.add(new String[]{nome, grupo, selecionador, "0"});
+            jogadoresPorEquipa.computeIfAbsent(nome, k -> new ArrayList<>());
+            d.dispose();
+            recarregar();
         });
         p.add(btnGuardar);
         d.setVisible(true);
@@ -247,18 +253,49 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
 
         JButton btnGuardar = botaoAmarelo("Guardar", 20, 165, 120, 32);
         btnGuardar.addActionListener(e -> {
-            eq[0] = tfNome.getText(); eq[1] = tfGrupo.getText(); eq[2] = tfSel.getText();
-            d.dispose(); recarregar();
+            String antigoNome = eq[0];
+            String novoNome = tfNome.getText().trim();
+            String novoGrupo = tfGrupo.getText().trim().toUpperCase();
+            String novoSelecionador = tfSel.getText().trim();
+
+            if (novoNome.isEmpty() || novoGrupo.isEmpty() || novoSelecionador.isEmpty()) {
+                JOptionPane.showMessageDialog(d, "Erro: Não é permitido deixar o Nome, o Grupo ou o Selecionador em branco!", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Validação de texto para Nome e Selecionador (Sem números)
+            if (!novoNome.matches("^[a-zA-ZÀ-ÿ\\s]+$") || !novoSelecionador.matches("^[a-zA-ZÀ-ÿ\\s]+$")) {
+                JOptionPane.showMessageDialog(d, "Erro: O Nome da equipa e o Selecionador devem conter apenas letras e espaços!", "Dados Inválidos", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Validação estrita para o Grupo (Apenas uma letra de A a Z)
+            if (!novoGrupo.matches("^[A-Z]$")) {
+                JOptionPane.showMessageDialog(d, "Erro: O Grupo deve ser constituído por apenas uma única letra (ex: A, B, C)!", "Grupo Inválido", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            eq[0] = novoNome;
+            eq[1] = novoGrupo;
+            eq[2] = novoSelecionador;
+
+            if (!antigoNome.equals(novoNome)) {
+                List<String[]> listaAtletas = jogadoresPorEquipa.remove(antigoNome);
+                jogadoresPorEquipa.put(novoNome, listaAtletas != null ? listaAtletas : new ArrayList<>());
+            }
+
+            d.dispose();
+            recarregar();
         });
         p.add(btnGuardar);
         d.setVisible(true);
     }
 
-    private void dialogPlantel(String[] eq) {
+    /*private void dialogPlantel(String[] eq) {
         JOptionPane.showMessageDialog(this,
                 "Gestão do plantel de " + eq[0] + "\n(A implementar com dados reais)",
                 "Plantel — " + eq[0], JOptionPane.INFORMATION_MESSAGE);
-    }
+    }*/
     private void dialogPlantelJogadores(String nomeEquipa) {
         List<String[]> plantel = jogadoresPorEquipa.computeIfAbsent(nomeEquipa, k -> new ArrayList<>());
 
@@ -350,20 +387,13 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
         JDialog d = novoDialog(novo ? "Adicionar Jogador" : "Editar — " + j[0], 400, 340);
         JPanel p = getPainel(d);
 
-        JTextField tfNome   = campoTexto("Nome", 20, 20, 240, 30);
-        JTextField tfNum    = campoTexto("Nº", 280, 20, 60, 30);
-        JTextField tfPos    = campoTexto("Posição (ex: GR, DC, MC, AV)", 20, 70, 180, 30);
-        JTextField tfGolos  = campoTexto("0", 20, 130, 60, 30);
-        JTextField tfAssist = campoTexto("0", 100, 130, 60, 30);
-        JTextField tfCA     = campoTexto("0", 180, 130, 60, 30);
-        JTextField tfCV     = campoTexto("0", 260, 130, 60, 30);
-
-        if (!novo) {
-            tfNome.setText(j[0]);   tfNum.setText(j[1]);
-            tfPos.setText(j[2]);    tfGolos.setText(j[3]);
-            tfAssist.setText(j[4]); tfCA.setText(j[5]);
-            tfCV.setText(j[6]);
-        }
+        JTextField tfNome   = campoTexto(novo ? "" : j[0], 20, 20, 240, 30);
+        JTextField tfNum    = campoTexto(novo ? "" : j[1], 280, 20, 60, 30);
+        JTextField tfPos    = campoTexto(novo ? "" : j[2], 20, 70, 180, 30);
+        JTextField tfGolos  = campoTexto(novo ? "0" : j[3], 20, 130, 60, 30);
+        JTextField tfAssist = campoTexto(novo ? "0" : j[4], 100, 130, 60, 30);
+        JTextField tfCA     = campoTexto(novo ? "0" : j[5], 180, 130, 60, 30);
+        JTextField tfCV     = campoTexto(novo ? "0" : j[6], 260, 130, 60, 30);
 
         p.add(labelCampo("Nome", 20, 5));         p.add(tfNome);
         p.add(labelCampo("Nº Camisola", 280, 5)); p.add(tfNum);
@@ -376,21 +406,94 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
 
         JButton btnGuardar = botaoAmarelo("Guardar", 20, 185, 120, 32);
         btnGuardar.addActionListener(e -> {
-            if (tfNome.getText().isBlank()) return;
-            if (novo) {
-                plantel.add(new String[]{
-                        tfNome.getText(), tfNum.getText(), tfPos.getText(),
-                        tfGolos.getText(), tfAssist.getText(), tfCA.getText(), tfCV.getText()
-                });
-            } else {
-                j[0] = tfNome.getText();   j[1] = tfNum.getText();
-                j[2] = tfPos.getText();    j[3] = tfGolos.getText();
-                j[4] = tfAssist.getText(); j[5] = tfCA.getText();
-                j[6] = tfCV.getText();
+            String nome = tfNome.getText().trim();
+            String numRaw = tfNum.getText().trim();
+            String pos = tfPos.getText().trim().toUpperCase();
+
+            // 1. Validação de Campos Obrigatórios
+            if (nome.isEmpty() || numRaw.isEmpty() || pos.isEmpty()) {
+                JOptionPane.showMessageDialog(d, "Erro: Nome, Número e Posição são obrigatórios!", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                return;
             }
-            d.dispose();
-            dPai.dispose();
-            dialogPlantelJogadores(nomeEquipa);
+
+            // CORREÇÃO: Validar que o Nome do Atleta NÃO contém números ou símbolos
+            if (!nome.matches("^[a-zA-ZÀ-ÿ\\s]+$")) {
+                JOptionPane.showMessageDialog(d, "Erro: O nome do jogador deve conter apenas letras e espaços!", "Nome Inválido", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // 2. Validar o intervalo do número da camisola (Entre 1 e 99)
+            int numCamisola;
+            try {
+                numCamisola = Integer.parseInt(numRaw);
+                if (numCamisola < 1 || numCamisola > 99) {
+                    JOptionPane.showMessageDialog(d, "Erro: O número da camisola deve estar compreendido entre 1 e 99!", "Número Inválido", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(d, "Erro: O campo Nº Camisola deve ser um número inteiro válido!", "Erro de Tipo", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            String num = String.valueOf(numCamisola);
+
+            // 3. Validação do Caminho Alternativo 6.1 (Unicidade de Número de Camisola por Equipa)
+            if (novo || !num.equals(j[1])) {
+                for (String[] jogador : plantel) {
+                    if (jogador[1].equals(num)) {
+                        JOptionPane.showMessageDialog(d, "Erro: O número de camisola " + num + " já está atribuído a outro atleta neste plantel!", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                }
+            }
+
+            // 4. Validação do Caminho Alternativo 6.2 (Siglas de Posição Válidas - RF97)
+            if (!pos.equals("GR") && !pos.equals("DC") && !pos.equals("LD") && !pos.equals("MC") && !pos.equals("AV") && !pos.equals("EX")) {
+                JOptionPane.showMessageDialog(d, "Erro: Posição inválida! Introduza uma das seguintes siglas: GR, DC, LD, MC, AV, EX", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if (novo || (j != null && !nome.equalsIgnoreCase(j[0].trim()))) {
+                for (String[] jogador : plantel) {
+                    // Se não for o próprio jogador que estamos a editar e o nome for igual
+                    if (jogador != j && jogador[0].trim().equalsIgnoreCase(nome)) {
+                        JOptionPane.showMessageDialog(d, "Erro: Já existe um jogador registado com o nome \"" + nome + "\" nesta equipa!", "Nome Duplicado", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                }
+            }
+
+            try {
+                // Validar e processar as estatísticas numéricas
+                int g = Integer.parseInt(tfGolos.getText().trim());
+                int a = Integer.parseInt(tfAssist.getText().trim());
+                int ca = Integer.parseInt(tfCA.getText().trim());
+                int cv = Integer.parseInt(tfCV.getText().trim());
+
+                if (g < 0 || a < 0 || ca < 0 || cv < 0) {
+                    JOptionPane.showMessageDialog(d, "Erro: As estatísticas dos jogadores não podem ser negativas!", "Erro", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                // 5. Salvar os dados de forma persistente no Plantel do Singleton (RF49 / RF50)
+                if (novo) {
+                    plantel.add(new String[]{nome, num, pos, String.valueOf(g), String.valueOf(a), String.valueOf(ca), String.valueOf(cv)});
+                } else {
+                    j[0] = nome; j[1] = num; j[2] = pos;
+                    j[3] = String.valueOf(g); j[4] = String.valueOf(a);
+                    j[5] = String.valueOf(ca); j[6] = String.valueOf(cv);
+                }
+
+
+                // 6. Fechar diálogos e recarregar a árvore visual de componentes
+                d.dispose();
+                dPai.dispose();
+                dialogPlantelJogadores(nomeEquipa);
+                recarregar(); // Força o ecrã principal a recontar o número de atletas
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(d, "Erro: Certifique-se de que inseriu apenas números inteiros válidos nos campos de estatísticas!", "Erro de Tipo", JOptionPane.ERROR_MESSAGE);
+            }
         });
         p.add(btnGuardar);
         d.setVisible(true);

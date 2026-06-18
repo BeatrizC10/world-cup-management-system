@@ -86,7 +86,7 @@ public class EditorResultadosView extends EditorBaseView {
         lData.setBounds(108, 10, 280, 16);
         card.add(lData);
 
-        // Equipa casa
+        // Equipa 1
         JLabel lCasa = new JLabel(jogo[0], SwingConstants.RIGHT);
         lCasa.setFont(new Font("Arial", Font.BOLD, 14));
         lCasa.setForeground(EditorMainView.BRANCO);
@@ -103,7 +103,7 @@ public class EditorResultadosView extends EditorBaseView {
         lRes.setBounds(155, 34, 90, 28);
         card.add(lRes);
 
-        // Equipa fora
+        // Equipa 2
         JLabel lFora = new JLabel(jogo[1], SwingConstants.LEFT);
         lFora.setFont(new Font("Arial", Font.BOLD, 14));
         lFora.setForeground(EditorMainView.BRANCO);
