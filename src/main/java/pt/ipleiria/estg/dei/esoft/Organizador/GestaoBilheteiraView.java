@@ -201,7 +201,8 @@ public class GestaoBilheteiraView extends OrganizadorBaseView {
 
         JTextField tfNormal = campoTexto(conf[3], 20, 20, 120, 30);
         JTextField tfVIP    = campoTexto(conf[4], 180, 20, 120, 30);
-        tfNormal.setText(conf[3]); tfVIP.setText(conf[4]);
+        tfNormal.setText(conf[3].replace("€", "").trim());
+        tfVIP.setText(conf[4].replace("€", "").trim());
 
         p.add(labelCampo("Preço Normal (€)", 20, 5));
         p.add(labelCampo("Preço VIP (€)", 180, 5));
@@ -209,8 +210,25 @@ public class GestaoBilheteiraView extends OrganizadorBaseView {
 
         JButton btnGuardar = botaoAmarelo("Guardar", 20, 80, 120, 32);
         btnGuardar.addActionListener(e -> {
-            conf[3] = tfNormal.getText(); conf[4] = tfVIP.getText();
-            d.dispose(); recarregar();
+            try {
+                // Alterado para Integer para eliminar qualquer casa decimal
+                int normal = Integer.parseInt(tfNormal.getText().trim());
+                int vip = Integer.parseInt(tfVIP.getText().trim());
+
+                // Validação: não podem ser negativos nem zero
+                if (normal <= 0 || vip <= 0) {
+                    JOptionPane.showMessageDialog(d, "Erro: Os preços não podem ser negativos nem zero!", "Preço Inválido", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                // Grava como número inteiro puro acompanhado do símbolo do Euro
+                conf[3] = normal + " €";
+                conf[4] = vip + " €";
+
+                d.dispose(); recarregar();
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(d, "Erro: Insira valores numéricos inteiros válidos!", "Erro de Tipo", JOptionPane.ERROR_MESSAGE);
+            }
         });
         p.add(btnGuardar);
         d.setVisible(true);
@@ -240,8 +258,21 @@ public class GestaoBilheteiraView extends OrganizadorBaseView {
 
         JButton btnGuardar = botaoAmarelo("Atualizar", 20, 125, 120, 32);
         btnGuardar.addActionListener(e -> {
-            conf[5] = tfTotal.getText();
-            d.dispose(); recarregar();
+            try {
+                int novoTotal = Integer.parseInt(tfTotal.getText().trim());
+                int vendidos = Integer.parseInt(conf[6]);
+
+                // Validação: Lotação total não pode ser inferior aos bilhetes já vendidos
+                if (novoTotal < vendidos) {
+                    JOptionPane.showMessageDialog(d, "Erro: O total de lugares não pode ser inferior aos já vendidos (" + vendidos + ")!", "Lotação Inválida", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                conf[5] = String.valueOf(novoTotal);
+                d.dispose(); recarregar();
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(d, "Erro: Insira um número inteiro válido!", "Erro de Tipo", JOptionPane.ERROR_MESSAGE);
+            }
         });
         p.add(btnGuardar);
         d.setVisible(true);

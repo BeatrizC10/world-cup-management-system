@@ -104,6 +104,7 @@ public class EditorNoticiasView extends EditorBaseView {
         }
     }
 
+
     private JPanel painelFiltros() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         p.setOpaque(false);
@@ -229,29 +230,73 @@ public class EditorNoticiasView extends EditorBaseView {
         JDialog d = novoDialog(tituloDialog, 480, 560);
         JPanel p = getPainelDialog(d);
 
-        // Campos de texto
-        JTextField tfTitulo  = campoTexto("Titulo do artigo",           20,  20, 420, 32);
-        JTextField tfTema    = campoTexto("Tema (ex: Portugal, Eventos)",20,  80, 200, 30);
-        JTextField tfData    = campoTexto("DD Mmm AAAA",               240,  80, 140, 30);
-        JTextField tfRedator = campoTexto("Nome do redator",             20, 140, 260, 30);
+        // Definição dos Placeholders para uma NOVA notícia
+        String phTitulo  = "Insira o título do artigo...";
+        String phTema    = "Ex: Portugal, Espanha, Eventos...";
+        String phData    = "DD MM AAAA";
+        String phRedator = "Nome do redator responsável...";
+        String phCorpo   = "Escreva aqui o corpo completo do artigo informativo...";
 
-        JTextArea taCorpo = new JTextArea();
+        // Inicialização dos campos com o texto real ou com o Placeholder
+        JTextField tfTitulo  = campoTexto(nova ? phTitulo : noticia[0],           20,  20, 420, 32);
+        JTextField tfTema    = campoTexto(nova ? phTema : noticia[1],             20,  80, 200, 30);
+        JTextField tfData    = campoTexto(nova ? phData : noticia[2],            240,  80, 140, 30);
+        JTextField tfRedator = campoTexto(nova ? phRedator : noticia[4],          20, 140, 260, 30);
+
+        JTextArea taCorpo = new JTextArea(nova ? phCorpo : noticia[3]);
         taCorpo.setFont(new Font("Arial", Font.PLAIN, 12));
         taCorpo.setBackground(new Color(30, 55, 100));
-        taCorpo.setForeground(EditorMainView.CINZA_TEXTO);
-        taCorpo.setCaretColor(EditorMainView.BRANCO);
         taCorpo.setLineWrap(true);
         taCorpo.setWrapStyleWord(true);
         taCorpo.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(50, 80, 130), 1),
                 BorderFactory.createEmptyBorder(6, 8, 6, 8)
         ));
+
+        // Configuração visual inicial dos placeholders (Cinzento se for nova)
+        if (nova) {
+            tfTitulo.setForeground(EditorMainView.CINZA_TEXTO);
+            tfTema.setForeground(EditorMainView.CINZA_TEXTO);
+            tfData.setForeground(EditorMainView.CINZA_TEXTO);
+            tfRedator.setForeground(EditorMainView.CINZA_TEXTO);
+            taCorpo.setForeground(EditorMainView.CINZA_TEXTO);
+        } else {
+            tfTitulo.setForeground(EditorMainView.BRANCO);
+            tfTema.setForeground(EditorMainView.BRANCO);
+            tfData.setForeground(EditorMainView.BRANCO);
+            tfRedator.setForeground(EditorMainView.BRANCO);
+            taCorpo.setForeground(EditorMainView.BRANCO);
+        }
+
+        // ── FOCUS LISTENERS PARA OS COMPONENTES ─────────────────────────────
+        tfTitulo.addFocusListener(criarFocusListener(tfTitulo, phTitulo));
+        tfTema.addFocusListener(criarFocusListener(tfTema, phTema));
+        tfData.addFocusListener(criarFocusListener(tfData, phData));
+        tfRedator.addFocusListener(criarFocusListener(tfRedator, phRedator));
+
+        taCorpo.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (taCorpo.getText().equals(phCorpo)) {
+                    taCorpo.setText("");
+                    taCorpo.setForeground(EditorMainView.BRANCO);
+                }
+            }
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (taCorpo.getText().trim().isEmpty()) {
+                    taCorpo.setText(phCorpo);
+                    taCorpo.setForeground(EditorMainView.CINZA_TEXTO);
+                }
+            }
+        });
+
         JScrollPane scrollCorpo = new JScrollPane(taCorpo);
         scrollCorpo.setBounds(20, 210, 420, 110);
         scrollCorpo.setBorder(null);
 
         // Campo de caminho da imagem (so leitura — preenchido pelo JFileChooser)
-        JTextField tfImagem = campoTexto("Sem imagem selecionada", 20, 350, 320, 30);
+        JTextField tfImagem = campoTexto(nova || noticia[5].isBlank() ? "Sem imagem selecionada" : noticia[5], 20, 350, 320, 30);
         tfImagem.setEditable(false);
 
         // Botao importar imagem
@@ -259,19 +304,13 @@ public class EditorNoticiasView extends EditorBaseView {
         btnImagem.setFont(new Font("Arial", Font.BOLD, 11));
         btnImagem.setBackground(new Color(40, 70, 130));
         btnImagem.setForeground(EditorMainView.BRANCO);
-        btnImagem.setFocusPainted(false);
-        btnImagem.setBorderPainted(false);
-        btnImagem.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnImagem.setBounds(350, 350, 90, 30);
         btnImagem.addActionListener(e -> {
             JFileChooser fc = new JFileChooser();
             fc.setDialogTitle("Selecionar imagem");
-            fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
-                    "Imagens (JPG, PNG, GIF)", "jpg", "jpeg", "png", "gif"));
-            int resultado = fc.showOpenDialog(d);
-            if (resultado == JFileChooser.APPROVE_OPTION) {
-                File ficheiro = fc.getSelectedFile();
-                tfImagem.setText(ficheiro.getAbsolutePath());
+            fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Imagens (JPG, PNG, GIF)", "jpg", "jpeg", "png", "gif"));
+            if (fc.showOpenDialog(d) == JFileChooser.APPROVE_OPTION) {
+                tfImagem.setText(fc.getSelectedFile().getAbsolutePath());
             }
         });
 
@@ -284,50 +323,50 @@ public class EditorNoticiasView extends EditorBaseView {
 
         // Preenche se for edicao
         if (!nova) {
-            tfTitulo.setText(noticia[0]);
-            tfTema.setText(noticia[1]);
-            tfData.setText(noticia[2]);
-            taCorpo.setText(noticia[3]);
-            tfRedator.setText(noticia[4]);
-            if (noticia[5] != null && !noticia[5].isBlank()) {
-                tfImagem.setText(noticia[5]);
-            }
             cbEstado.setSelectedItem(noticia[IDX_ESTADO]);
         }
 
         // Labels
-        p.add(labelCampo("Titulo",        20,  5));  p.add(tfTitulo);
-        p.add(labelCampo("Tema",          20, 65));  p.add(tfTema);
-        p.add(labelCampo("Data",         240, 65));  p.add(tfData);
-        p.add(labelCampo("Redator",       20,125));  p.add(tfRedator);
-        p.add(labelCampo("Corpo do artigo",20,195)); p.add(scrollCorpo);
-        p.add(labelCampo("Imagem",        20,335));  p.add(tfImagem); p.add(btnImagem);
-        p.add(labelCampo("Estado",        20,395));  p.add(cbEstado);
+        p.add(labelCampo("Titulo", 20,  5));       p.add(tfTitulo);
+        p.add(labelCampo("Tema", 20, 65));         p.add(tfTema);
+        p.add(labelCampo("Data", 240, 65));        p.add(tfData);
+        p.add(labelCampo("Redator", 20, 125));     p.add(tfRedator);
+        p.add(labelCampo("Corpo do artigo", 20, 195)); p.add(scrollCorpo);
+        p.add(labelCampo("Imagem", 20, 335));      p.add(tfImagem); p.add(btnImagem);
+        p.add(labelCampo("Estado", 20, 395));      p.add(cbEstado);
 
         // Botao guardar
         JButton btnGuardar = botaoAmarelo("Guardar", 20, 460, 130, 34);
         btnGuardar.addActionListener(e -> {
-            if (tfTitulo.getText().isBlank()) return;
-            String imagemPath = tfImagem.getText().equals("Sem imagem selecionada")
-                    ? "" : tfImagem.getText();
+            String tituloStr = tfTitulo.getText().trim();
+            String corpoStr = taCorpo.getText().trim();
+            String temaStr = tfTema.getText().trim();
+            String redatorStr = tfRedator.getText().trim();
+            String dataStr = tfData.getText().trim();
+            String estadoStr = (String) cbEstado.getSelectedItem();
+            String imagemPath = tfImagem.getText().equals("Sem imagem selecionada") ? "" : tfImagem.getText();
+
+            // CORREÇÃO 5.1
+            if (tituloStr.isEmpty() || tituloStr.equals(phTitulo) ||
+                    corpoStr.isEmpty() || corpoStr.equals(phCorpo) ||
+                    temaStr.isEmpty() || temaStr.equals(phTema) ||
+                    dataStr.isEmpty() || dataStr.equals(phData) ||
+                    redatorStr.isEmpty() || redatorStr.equals(phRedator)) {
+
+                JOptionPane.showMessageDialog(d, "Erro: Todos os campos textuais (Título, Tema, Data, Redator e Corpo) devem ser preenchidos validamente!", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             if (nova) {
-                noticias.add(0, new String[]{
-                        tfTitulo.getText(),
-                        tfTema.getText(),
-                        tfData.getText(),
-                        taCorpo.getText(),
-                        tfRedator.getText(),
-                        imagemPath,
-                        (String) cbEstado.getSelectedItem()
-                });
+                noticias.add(0, new String[]{tituloStr, temaStr, dataStr, corpoStr, redatorStr, imagemPath, estadoStr});
             } else {
-                noticia[0] = tfTitulo.getText();
-                noticia[1] = tfTema.getText();
-                noticia[2] = tfData.getText();
-                noticia[3] = taCorpo.getText();
-                noticia[4] = tfRedator.getText();
+                noticia[0] = tituloStr;
+                noticia[1] = temaStr;
+                noticia[2] = dataStr;
+                noticia[3] = corpoStr;
+                noticia[4] = redatorStr;
                 noticia[5] = imagemPath;
-                noticia[IDX_ESTADO] = (String) cbEstado.getSelectedItem();
+                noticia[IDX_ESTADO] = estadoStr;
             }
             d.dispose();
             recarregar();
@@ -337,10 +376,7 @@ public class EditorNoticiasView extends EditorBaseView {
         JButton btnEliminar = nova ? null : botaoVermelho("Eliminar", 170, 460, 100, 34);
         if (btnEliminar != null) {
             btnEliminar.addActionListener(e -> {
-                int conf = JOptionPane.showConfirmDialog(d,
-                        "Tens a certeza que queres eliminar este artigo?",
-                        "Eliminar Artigo", JOptionPane.YES_NO_OPTION);
-                if (conf == JOptionPane.YES_OPTION) {
+                if (JOptionPane.showConfirmDialog(d, "Tens a certeza que queres eliminar este artigo?", "Eliminar Artigo", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                     noticias.remove(noticia);
                     d.dispose();
                     recarregar();
@@ -353,7 +389,36 @@ public class EditorNoticiasView extends EditorBaseView {
         d.setVisible(true);
     }
 
+    @Override
+    protected void recarregar() {
+        contentPanel.removeAll();
+        construirConteudo();
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
     // ── Auxiliar ─────────────────────────────────────────────────────────
+
+    //FocusListeners reutilizáveis para os JTextFields
+    private FocusListener criarFocusListener(JTextField tf, String placeholder) {
+        return new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (tf.getText().equals(placeholder)) {
+                    tf.setText("");
+                    tf.setForeground(EditorMainView.BRANCO);
+                }
+            }
+
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (tf.getText().trim().isEmpty()) {
+                    tf.setText(placeholder);
+                    tf.setForeground(EditorMainView.CINZA_TEXTO);
+                }
+            }
+        };
+    }
 
     /** Mostra apenas o nome do ficheiro em vez do caminho completo no card. */
     private String truncarCaminho(String caminho) {

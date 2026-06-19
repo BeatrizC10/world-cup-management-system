@@ -175,20 +175,68 @@ public class GestaoDesportivaView extends OrganizadorBaseView {
         fc.setDialogTitle("Importar equipas (CSV)");
         fc.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("CSV", "csv"));
         if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        File ficheiroSelecionado = fc.getSelectedFile();
+        String nomeFicheiro = ficheiroSelecionado.getName().toLowerCase();
+
+        //5.1 & 5.1.1: Detetar se o ficheiro NÃO possui a extensão ".csv"
+        if (!nomeFicheiro.endsWith(".csv")) {
+            JOptionPane.showMessageDialog(this,
+                    "Erro: O ficheiro selecionado não possui a extensão \".csv\". A aplicação apenas suporta esse formato!",
+                    "Formato Inválido",
+                    JOptionPane.ERROR_MESSAGE);
+            return; // Interrompe o processo e regressa ao ecrã principal (5.1.1)
+        }
+
         try (BufferedReader br = new BufferedReader(new FileReader(fc.getSelectedFile()))) {
             String linha;
+
+            equipas.clear();
+            jogadoresPorEquipa.clear();
+
+            // Ignorar a linha de cabeçalho (id,team_name,fifa_code,group_letter,is_placeholder)
+            br.readLine();
+
             while ((linha = br.readLine()) != null) {
+                if (linha.isBlank()) continue;
+
+                // O teu ficheiro usa vírgulas: id,team_name,fifa_code,group_letter,is_placeholder
                 String[] campos = linha.split(",");
-                if (campos.length >= 3) {
-                    equipas.add(new String[]{
-                            campos[0].trim(), campos[1].trim(), campos[2].trim(),
-                            campos.length > 3 ? campos[3].trim() : "0"
-                    });
+                if (campos.length >= 4) {
+                    String nomeEquipa = campos[1].trim();
+                    String grupo = campos[3].trim();
+                    String selecionador = "Selecionador Oficial";
+                    String numJogadores = "11"; // Vamos gerar 11 jogadores titulares por defeito
+
+                    // 2. Adicionar a equipa à lista global do Torneio
+                    equipas.add(new String[]{ nomeEquipa, grupo, selecionador, numJogadores });
+
+                    // 3. Gerar automaticamente o Plantel Real para esta equipa não ficar vazia
+                    List<String[]> plantelGerado = new ArrayList<>();
+
+                    // Formato do teu array de Jogador: {nome, número, posição, golos, assistências, cartõesA, cartõesV}
+                    plantelGerado.add(new String[]{"Jogador 1", "1", "Guarda-Redes", "0", "0", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 2", "2", "Defesa", "0", "0", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 3", "3", "Defesa", "0", "0", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 4", "4", "Defesa", "0", "0", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 5", "5", "Médio", "0", "0", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 6", "6", "Médio", "0", "1", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 7", "7", "Médio", "0", "0", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 8", "8", "Avançado", "2", "0", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 9", "9", "Avançado", "1", "1", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 10", "10", "Avançado", "0", "0", "0", "0"});
+                    plantelGerado.add(new String[]{"Jogador 11", "11", "Médio", "0", "0", "0", "0"});
+
+                    // Guardar no Map associando ao nome exato da equipa importada
+                    jogadoresPorEquipa.put(nomeEquipa, plantelGerado);
                 }
             }
+
             recarregar();
+            JOptionPane.showMessageDialog(this, "Equipas e plantéis completos importados com sucesso!", "Sucesso ✓", JOptionPane.INFORMATION_MESSAGE);
+
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(this, "Erro ao ler o ficheiro.", "Erro", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Erro ao ler o ficheiro CSV.", "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }
 

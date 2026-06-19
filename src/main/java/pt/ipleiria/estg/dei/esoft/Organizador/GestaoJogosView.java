@@ -55,6 +55,7 @@ public class GestaoJogosView extends OrganizadorBaseView {
     private final List<String> equipasPorSortear = SistemaTorneio.getInstance().getEquipasPorSortear();
     private final List<String[]> jogos = SistemaTorneio.getInstance().getJogos();
     private final List<String[]> estadios = SistemaTorneio.getInstance().getEstadios();
+    private final List<String[]> equipas = SistemaTorneio.getInstance().getEquipas();
 
     public GestaoJogosView() {
         super("Gestão de Jogos", 580, 700);
@@ -473,10 +474,20 @@ public class GestaoJogosView extends OrganizadorBaseView {
 
         JButton btnEliminar = botaoVermelho("X", 470, 22, 44, 28);
         btnEliminar.addActionListener(e -> {
-            int conf = JOptionPane.showConfirmDialog(this,
-                    "Eliminar o estádio \"" + est[0] + "\"?",
-                    "Confirmar Eliminação", JOptionPane.YES_NO_OPTION);
-            if (conf == JOptionPane.YES_OPTION) { estadios.remove(est); recarregar(); }
+            // 1.2.1: O sistema apresenta a janela "Confirmar Eliminação"
+            int opc = JOptionPane.showConfirmDialog(
+                    this,
+                    "Tem a certeza de que deseja remover o estádio " + est[0] + "?",
+                    "Confirmar Eliminação",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            // 1.2.2: O colaborador seleciona "Yes" e o sistema remove da lista
+            if (opc == JOptionPane.YES_OPTION) {
+                estadios.remove(est);
+                recarregar();
+            }
         });
         card.add(btnEliminar);
 
@@ -513,7 +524,7 @@ public class GestaoJogosView extends OrganizadorBaseView {
                     return;
                 }
 
-                estadios.add(new String[]{nome, cidade, String.valueOf(capacidade), "Sim"});
+                estadios.add(new String[]{nome, cidade, String.valueOf(capacidade), "Disponível"});
                 d.dispose();
                 recarregar();
             } catch (NumberFormatException ex) {
@@ -531,7 +542,7 @@ public class GestaoJogosView extends OrganizadorBaseView {
         JTextField tfCidade = campoTexto(est[1], 20, 20, 200, 30); tfCidade.setText(est[1]);
         JTextField tfCap    = campoTexto(est[2], 20, 70, 140, 30); tfCap.setText(est[2]);
 
-        String[] dispOpc = {"Sim", "Não"};
+        String[] dispOpc = {"Disponível", "Ocupado", "Em Manutenção"};
         JComboBox<String> cbDisp = new JComboBox<>(dispOpc);
         cbDisp.setSelectedItem(est[3]);
         cbDisp.setBackground(new Color(30, 55, 100));
@@ -557,6 +568,26 @@ public class GestaoJogosView extends OrganizadorBaseView {
                 if (capacidade <= 0) {
                     JOptionPane.showMessageDialog(d, "Erro: A capacidade do estádio tem de ser um valor positivo!", "Erro", JOptionPane.ERROR_MESSAGE);
                     return;
+                }
+
+                int maxVendidos = 0;
+                List<String[]> listaJogos = SistemaTorneio.getInstance().getJogos();
+                for (String[] jogo : listaJogos) {
+                    // guarda o nome do Estádio, guarda os Bilhetes Vendidos (ou o índice de vendas)
+                    if (jogo[4].equalsIgnoreCase(est[0])) {
+                        try {
+                            int vendidos = Integer.parseInt(jogo[6].replaceAll("[^0-9]", ""));
+                            if (vendidos > maxVendidos) maxVendidos = vendidos;
+                        } catch (Exception ex) {  }
+                    }
+                }
+
+                if (capacidade < maxVendidos) {
+                    JOptionPane.showMessageDialog(d,
+                            "Erro: A nova capacidade (" + capacidade + ") não pode ser inferior aos bilhetes já vendidos para este estádio (" + maxVendidos + ")!",
+                            "Capacidade Inválida",
+                            JOptionPane.ERROR_MESSAGE);
+                    return; // 1.1.3: Bloqueia a atualização
                 }
 
                 est[1] = cidade;
@@ -659,8 +690,49 @@ public class GestaoJogosView extends OrganizadorBaseView {
         cbEquipa.setForeground(OrganizadorMainView.BRANCO);
         cbEquipa.setBounds(260, 20, 120, 30);
 
-        JTextField tfJogador = campoTexto("Nome do jogador", 20, 80, 240, 30);
-        JTextField tfMinuto  = campoTexto("Minuto", 280, 80, 80, 30);
+        String phJogador = "Nome do jogador";
+        String phMinuto  = "Minuto";
+
+        JTextField tfJogador = campoTexto(phJogador, 20, 80, 240, 30);
+        JTextField tfMinuto  = campoTexto(phMinuto, 280, 80, 80, 30);
+
+        tfJogador.setForeground(OrganizadorMainView.CINZA_TEXTO);
+        tfMinuto.setForeground(OrganizadorMainView.CINZA_TEXTO);
+
+        //Listeners
+        tfJogador.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (tfJogador.getText().equals(phJogador)) {
+                    tfJogador.setText("");
+                    tfJogador.setForeground(OrganizadorMainView.BRANCO);
+                }
+            }
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (tfJogador.getText().trim().isEmpty()) {
+                    tfJogador.setText(phJogador);
+                    tfJogador.setForeground(OrganizadorMainView.CINZA_TEXTO);
+                }
+            }
+        });
+
+        tfMinuto.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (tfMinuto.getText().equals(phMinuto)) {
+                    tfMinuto.setText("");
+                    tfMinuto.setForeground(OrganizadorMainView.BRANCO);
+                }
+            }
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (tfMinuto.getText().trim().isEmpty()) {
+                    tfMinuto.setText(phMinuto);
+                    tfMinuto.setForeground(OrganizadorMainView.CINZA_TEXTO);
+                }
+            }
+        });
 
         p.add(labelCampo("Tipo de ocorrência", 20, 5));
         p.add(labelCampo("Equipa", 260, 5));
@@ -671,15 +743,31 @@ public class GestaoJogosView extends OrganizadorBaseView {
 
         JButton btnRegistar = botaoAmarelo("Registar", 20, 140, 120, 32);
         btnRegistar.addActionListener(e -> {
+            String estadoJogo = jogo[6]; // Índice 6 guarda o estado no array de jogos
+            if (estadoJogo.equals("AGENDADO") || estadoJogo.equals("TERMINADO")) {
+                JOptionPane.showMessageDialog(d,
+                        "Erro: Não é permitido registar ocorrências! O jogo encontra-se com o estado \"" + estadoJogo + "\". O registo só é válido se estiver \"EM CURSO\".",
+                        "Registo Bloqueado",
+                        JOptionPane.ERROR_MESSAGE);
+                return; // 4.1.1: Bloqueia o avanço da gravação
+            }
+
             try {
                 String nomeJogador = tfJogador.getText().trim();
-                int minuto = Integer.parseInt(tfMinuto.getText().trim());
+                String minutoStr = tfMinuto.getText().trim();
 
                 if (nomeJogador.isBlank() || nomeJogador.equals("Nome do jogador")) {
                     JOptionPane.showMessageDialog(d, "Erro: O nome do jogador é obrigatório!", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
 
+                if (minutoStr.isBlank() || minutoStr.equals(phMinuto)) {
+                    JOptionPane.showMessageDialog(d, "Erro: O minuto de jogo é obrigatório!", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                // Só depois de validado é que fazemos o parse para Integer com segurança
+                int minuto = Integer.parseInt(minutoStr);
                 if (minuto < 1 || minuto > 120) {
                     JOptionPane.showMessageDialog(d, "Erro: O minuto de jogo deve estar entre 1 e 120!", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
                     return;
@@ -693,6 +781,7 @@ public class GestaoJogosView extends OrganizadorBaseView {
                         "Ocorrência Registada ✓", JOptionPane.INFORMATION_MESSAGE);
                 d.dispose();
                 recarregar();
+
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(d, "Erro: O campo Minuto deve ser um número inteiro válido!", "Erro de Tipo", JOptionPane.ERROR_MESSAGE);
             }
@@ -702,42 +791,158 @@ public class GestaoJogosView extends OrganizadorBaseView {
     }
 
     private void dialogAgendarJogo() {
-        JDialog d = novoDialog("Agendar Jogo", 400, 380);
+        JDialog d = novoDialog("Agendar Jogo", 400, 460);
         JPanel p = getPainel(d);
 
-        JTextField tfCasa = campoTexto("Equipa 1", 20, 20, 160, 30);
-        JTextField tfFora = campoTexto("Equipa 1", 200, 20, 160, 30);
-        JTextField tfData = campoTexto("DD Mmm AAAA", 20, 70, 160, 30);
-        JTextField tfHora = campoTexto("HH:MM", 200, 70, 100, 30);
-        JTextField tfEst  = campoTexto("Estádio", 20, 120, 300, 30);
-        JTextField tfArb  = campoTexto("Árbitro", 20, 170, 300, 30);
+        List<String[]> equipasAtualizadas = SistemaTorneio.getInstance().getEquipas();
+        List<String> nomesDasEquipas = new ArrayList<>();
 
-        p.add(labelCampo("Equipa 1", 20, 5));  p.add(labelCampo("Equipa 2", 200, 5));
-        p.add(tfCasa); p.add(tfFora);
-        p.add(labelCampo("Data", 20, 55));         p.add(labelCampo("Hora", 200, 55));
-        p.add(tfData); p.add(tfHora);
-        p.add(labelCampo("Estádio", 20, 105));     p.add(tfEst);
-        p.add(labelCampo("Árbitro", 20, 155));     p.add(tfArb);
+        for (String[] eq : equipasAtualizadas) {
+            if (eq != null && eq.length > 0 && !eq[0].isBlank()) {
+                nomesDasEquipas.add(eq[0]);
+            }
+        }
+        if (nomesDasEquipas.isEmpty()) {
+            nomesDasEquipas.addAll(List.of("Portugal", "Brasil", "França", "Marrocos", "Espanha", "Alemanha", "Japão", "EUA"));
+        }
 
-        JButton btnGuardar = botaoAmarelo("Guardar", 20, 220, 120, 32);
-        btnGuardar.addActionListener(e -> {
-            String casa = tfCasa.getText().trim();
-            String fora = tfFora.getText().trim();
+        String[] eqNomes = nomesDasEquipas.toArray(new String[0]);
+        String[] estadiosOficiais = {"Lusail Stadium", "Al Bayt Stadium", "Education City", "Khalifa Stadium", "Ahmad Bin Ali"};
 
-            if (casa.isBlank() || casa.equals("Equipa 1") || fora.isBlank() || fora.equals("Equipa 2")) {
-                JOptionPane.showMessageDialog(d, "Erro: Os nomes das equipas são obrigatórios!", "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+        Color azulInput = new Color(30, 55, 100);
+
+        JComboBox<String> cbCasa = new JComboBox<>(eqNomes);
+        cbCasa.setBounds(20, 25, 340, 30);
+        cbCasa.setBackground(azulInput); cbCasa.setForeground(Color.WHITE);
+
+        JComboBox<String> cbFora = new JComboBox<>(eqNomes);
+        cbFora.setBounds(20, 85, 340, 30);
+        cbFora.setBackground(azulInput); cbFora.setForeground(Color.WHITE);
+
+        // Dropdown com os estádios oficiais garantidos
+        String phData = "Ex: dd-mm-yyyy hh:mm";
+        JTextField tfData = campoTexto(phData, 20, 145, 340, 30);
+        tfData.setBackground(azulInput); tfData.setCaretColor(Color.WHITE);
+        tfData.setForeground(OrganizadorMainView.CINZA_TEXTO);
+
+        JComboBox<String> cbEstadio = new JComboBox<>(estadiosOficiais);
+        cbEstadio.setBounds(20, 205, 340, 30);
+        cbEstadio.setBackground(azulInput); cbEstadio.setForeground(Color.WHITE);
+
+        String phArbitro = "Árbitro";
+        JTextField tfArbitro = campoTexto(phArbitro, 20, 265, 340, 30);
+        tfArbitro.setBackground(azulInput); tfArbitro.setCaretColor(Color.WHITE);
+        tfArbitro.setForeground(OrganizadorMainView.CINZA_TEXTO);
+
+        String phFase = "Ex: Fase de Grupos, Quartos...";
+        JTextField tfFase = campoTexto(phFase, 20, 265, 340, 30);
+        tfFase.setBackground(azulInput); tfFase.setCaretColor(Color.WHITE);
+        tfFase.setForeground(OrganizadorMainView.CINZA_TEXTO);
+
+        // Listeners de Foco para os Placeholders restantes
+        tfData.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (tfData.getText().equals(phData)) {
+                    tfData.setText("");
+                    tfData.setForeground(OrganizadorMainView.BRANCO);
+                }
+            }
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (tfData.getText().trim().isEmpty()) {
+                    tfData.setText(phData);
+                    tfData.setForeground(OrganizadorMainView.CINZA_TEXTO);
+                }
+            }
+        });
+
+        tfArbitro.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (tfArbitro.getText().equals(phArbitro)) {
+                    tfArbitro.setText("");
+                    tfArbitro.setForeground(OrganizadorMainView.BRANCO);
+                }
+            }
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (tfArbitro.getText().trim().isEmpty()) {
+                    tfArbitro.setText(phArbitro);
+                    tfArbitro.setForeground(OrganizadorMainView.CINZA_TEXTO);
+                }
+            }
+        });
+
+        tfFase.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                if (tfFase.getText().equals(phFase)) {
+                    tfFase.setText("");
+                    tfFase.setForeground(OrganizadorMainView.BRANCO);
+                }
+            }
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (tfFase.getText().trim().isEmpty()) {
+                    tfFase.setText(phFase);
+                    tfFase.setForeground(OrganizadorMainView.CINZA_TEXTO);
+                }
+            }
+        });
+
+        p.add(labelCampo("Equipa 1", 20, 5));          p.add(cbCasa);
+        p.add(labelCampo("Equipa 2", 20, 65));         p.add(cbFora);
+        p.add(labelCampo("Data e Hora", 20, 125));     p.add(tfData);
+        p.add(labelCampo("Estádio", 20, 185));         p.add(cbEstadio);
+        p.add(labelCampo("Árbitro", 20, 245)); p.add(tfArbitro);
+        p.add(labelCampo("Fase do Torneio", 20, 245)); p.add(tfFase);
+
+        JButton btnSave = botaoAmarelo("Agendar", 20, 320, 120, 32);
+        btnSave.addActionListener(e -> {
+            String c = (String) cbCasa.getSelectedItem();
+            String f = (String) cbFora.getSelectedItem();
+            String estStr = (String) cbEstadio.getSelectedItem();
+
+            String dataStr = tfData.getText().trim();
+            String arbitroStr = tfArbitro.getText().trim();
+            String faseStr = tfFase.getText().trim();
+
+            if (dataStr.isEmpty() || dataStr.equals(phData) ||
+                    arbitroStr.isEmpty() || arbitroStr.equals(phArbitro) ||
+                    faseStr.isEmpty() || faseStr.equals(phFase)) {
+                JOptionPane.showMessageDialog(d, "Erro: Todos os campos do formulário devem ser preenchidos corretamente!", "Campos Inválidos", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
-            jogos.add(new String[]{
-                    casa, fora, tfData.getText().trim(),
-                    tfHora.getText().trim(), tfEst.getText().trim(), tfArb.getText().trim(),
-                    "AGENDADO", "-", "-"
-            });
+            if (c != null && c.equals(f)) {
+                JOptionPane.showMessageDialog(d, "Erro: Uma equipa não pode jogar contra si própria!", "Confronto Inválido", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            for (String[] jogoExistente : jogos) {
+                // jogoExistente = Data/Hora, jogoExistente = Estádio
+                String dataExistente = jogoExistente[3];
+                String estadioExistente = jogoExistente[4];
+
+                if (estStr.equals(estadioExistente) && dataStr.equalsIgnoreCase(dataExistente)) {
+                    // 4.1: O estádio já está ocupado no mesmo dia e hora. Mostra erro e interrompe.
+                    JOptionPane.showMessageDialog(d,
+                            "Erro: O estádio \"" + estStr + "\" já se encontra ocupado no dia e hora inseridos (" + dataStr + ")!\nPor favor, altere o estádio ou o horário.",
+                            "Estádio Ocupado",
+                            JOptionPane.ERROR_MESSAGE);
+                    return; // Bloqueia e deixa a janela aberta para o colaborador alterar (4.1.1)
+                }
+            }
+
+            jogos.add(new String[]{c, "– – –", f, dataStr, estStr, faseStr, "AGENDADO"});
+
+            JOptionPane.showMessageDialog(this, "Jogo registado e adicionado ao calendário desportivo com sucesso!", "Sucesso ✓", JOptionPane.INFORMATION_MESSAGE);
+
             d.dispose();
             recarregar();
         });
-        p.add(btnGuardar);
+        p.add(btnSave);
         d.setVisible(true);
     }
 
