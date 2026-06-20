@@ -8,6 +8,7 @@ import java.util.Objects;
  * usado em GestaoJogosView / SistemaTorneio.
  */
 public class Jogo {
+    //Equipa 1 e Equipa2 é ambiguo
 
     public enum Estado { AGENDADO, EM_CURSO, TERMINADO }
 
