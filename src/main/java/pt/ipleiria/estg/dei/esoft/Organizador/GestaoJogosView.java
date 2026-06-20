@@ -649,7 +649,18 @@ public class GestaoJogosView extends OrganizadorBaseView {
                     }
                 }
 
-                // 2. Persistência real: Expandir o array em tempo de execução para injetar os dados salvos
+                // 2. Validação da regra de negócio da Posse de Bola (4.1)
+                int posse1 = Integer.parseInt(campos[0].getText().trim());
+                int posse2 = Integer.parseInt(campos[1].getText().trim());
+
+                if ((posse1 + posse2) != 100) {
+                    JOptionPane.showMessageDialog(d,
+                            "Erro: A soma da posse de bola deve ser exatamente 100%. Soma atual: " + (posse1 + posse2) + "%.",
+                            "Erro de Validação", JOptionPane.ERROR_MESSAGE);
+                    return; // Impede o registo até a soma ser corrigida
+                }
+
+                // 3. Persistência real: Expandir o array em tempo de execução para injetar os dados salvos
                 // Criamos um novo array expandido com espaço para os 9 campos base + 8 estatísticas
                 String[] jogoExpandido = new String[17];
                 System.arraycopy(jogo, 0, jogoExpandido, 0, Math.min(jogo.length, 9));

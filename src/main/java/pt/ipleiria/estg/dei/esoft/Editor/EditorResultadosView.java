@@ -234,8 +234,8 @@ public class EditorResultadosView extends EditorBaseView {
         JPanel p = getPainelDialog(d);
 
         // Estatísticas: posse, remates, passes, cantos
-        String[] labels = {"Posse Casa (%)", "Posse Fora (%)", "Remates Casa", "Remates Fora",
-                "Passes Casa", "Passes Fora", "Cantos Casa", "Cantos Fora"};
+        String[] labels = {"Posse Equipa 1 (%)", "Posse Equipa 2 (%)", "Remates Equipa 1", "Remates Equipa 2",
+                "Passes Equipa 1", "Passes Equipa 2", "Cantos Equipa 1", "Cantos Equipa 2"};
         String[] defaults = {"58", "42", "14", "9", "487", "312", "5", "3"};
 
         JTextField[] campos = new JTextField[labels.length];
