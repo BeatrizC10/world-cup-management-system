@@ -6,7 +6,7 @@ import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map; // RESOLVE: Cannot resolve symbol 'Map'
-import pt.ipleiria.estg.dei.esoft.Organizador.SistemaTorneio;
+import pt.ipleiria.estg.dei.esoft.SistemaTorneio;
 /**
  * BilheteiraView com seleção de categoria (Normal / VIP)
  * Cada bilhete: {jogo, data, categoria, setor, fila, assento}

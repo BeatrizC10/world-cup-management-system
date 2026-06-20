@@ -1,10 +1,11 @@
 package pt.ipleiria.estg.dei.esoft.Organizador;
 
+import pt.ipleiria.estg.dei.esoft.SistemaTorneio;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Collections;
