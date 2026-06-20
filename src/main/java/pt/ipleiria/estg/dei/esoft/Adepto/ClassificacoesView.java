@@ -1,31 +1,19 @@
 package pt.ipleiria.estg.dei.esoft.Adepto;
 
+import pt.ipleiria.estg.dei.esoft.SistemaTorneio;
+
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
 
+/**
+ * Vista de Classificações do Adepto.
+ * Calcula as tabelas de grupo em tempo real a partir dos jogos do SistemaTorneio.
+ * Mostra também os jogos eliminatórios (jogos terminados entre equipas de grupos diferentes).
+ */
 public class ClassificacoesView extends AdeptoBaseView {
 
-    // {equipa, J, V, E, D, GM, GS, Pts, forma}
-    private static final String[][] GRUPO_A = {
-            {"Portugal",  "3","2","1","0","5","2","7","VVE"},
-            {"Brasil",    "3","2","0","1","4","3","6","VDV"},
-            {"França",    "3","1","1","1","3","3","4","EVD"},
-            {"Marrocos",  "3","0","0","3","1","5","0","DDD"},
-    };
-
-    private static final String[][] GRUPO_B = {
-            {"Espanha",   "3","3","0","0","7","1","9","VVV"},
-            {"Alemanha",  "3","1","1","1","4","4","4","VED"},
-            {"Japão",     "3","1","0","2","3","5","3","DVD"},
-            {"EUA",       "3","0","1","2","2","6","1","DEE"},
-    };
-
-    // Eliminatórias: {equipaCasa, resultado, equipaFora, fase}
-    private static final String[][] ELIMINATORIAS = {
-            {"Portugal",  "2 – 1", "Espanha",  "Quartos de Final"},
-            {"Brasil",    "– – –", "França",   "Quartos de Final"},
-            {"Portugal",  "– – –", "Brasil",   "Meia Final"},
-    };
+    private final SistemaTorneio sistema = SistemaTorneio.getInstance();
 
     public ClassificacoesView() {
         super("Classificações", 500, 640);
@@ -35,30 +23,50 @@ public class ClassificacoesView extends AdeptoBaseView {
 
     @Override
     protected void construirConteudo() {
-        // Grupo A
-        contentPanel.add(secaoTitulo("Grupo A"));
-        contentPanel.add(cabecalhoTabela());
-        contentPanel.add(espacamento(4));
-        for (int i = 0; i < GRUPO_A.length; i++) {
-            contentPanel.add(linhaEquipa(GRUPO_A[i], i));
-            contentPanel.add(espacamento(4));
+        List<String> grupos = sistema.getGruposExistentes();
+
+        if (grupos.isEmpty()) {
+            JLabel lVazio = new JLabel("Ainda não há dados de classificação.");
+            lVazio.setFont(new Font("Arial", Font.PLAIN, 12));
+            lVazio.setForeground(AdeptoMainView.CINZA_TEXTO);
+            lVazio.setAlignmentX(Component.LEFT_ALIGNMENT);
+            contentPanel.add(lVazio);
+            return;
         }
 
-        // Grupo B
-        contentPanel.add(secaoTitulo("Grupo B"));
-        contentPanel.add(cabecalhoTabela());
-        contentPanel.add(espacamento(4));
-        for (int i = 0; i < GRUPO_B.length; i++) {
-            contentPanel.add(linhaEquipa(GRUPO_B[i], i));
+        // Tabela por grupo
+        for (String grupo : grupos) {
+            List<String[]> classificacao = sistema.calcularClassificacao(grupo);
+            contentPanel.add(secaoTitulo("Grupo " + grupo));
+            contentPanel.add(cabecalhoTabela());
             contentPanel.add(espacamento(4));
+            for (int i = 0; i < classificacao.size(); i++) {
+                contentPanel.add(linhaEquipa(classificacao.get(i), i));
+                contentPanel.add(espacamento(4));
+            }
         }
 
-        // Eliminatórias
-        contentPanel.add(secaoTitulo("Eliminatórias"));
-        for (String[] e : ELIMINATORIAS) {
-            contentPanel.add(cardEliminatoria(e));
-            contentPanel.add(espacamento(8));
+        // Eliminatórias: jogos terminados entre equipas de grupos diferentes
+        boolean temEliminatorias = false;
+        for (String[] jogo : sistema.getJogos()) {
+            if (jogo[6].equals("TERMINADO") && saoGruposDiferentes(jogo[0], jogo[1])) {
+                if (!temEliminatorias) {
+                    contentPanel.add(secaoTitulo("Eliminatórias"));
+                    temEliminatorias = true;
+                }
+                contentPanel.add(cardEliminatoria(jogo));
+                contentPanel.add(espacamento(8));
+            }
         }
+    }
+
+    private boolean saoGruposDiferentes(String eq1, String eq2) {
+        String g1 = "", g2 = "";
+        for (String[] eq : sistema.getEquipas()) {
+            if (eq[0].equalsIgnoreCase(eq1)) g1 = eq[1];
+            if (eq[0].equalsIgnoreCase(eq2)) g2 = eq[1];
+        }
+        return !g1.isEmpty() && !g2.isEmpty() && !g1.equalsIgnoreCase(g2);
     }
 
     private JPanel cabecalhoTabela() {
@@ -82,17 +90,18 @@ public class ClassificacoesView extends AdeptoBaseView {
         return p;
     }
 
+    /**
+     — calculado pelo SistemaTorneio
+     */
     private JPanel linhaEquipa(String[] d, int pos) {
         JPanel card = novoCard(42);
 
-        // Posição
         JLabel lPos = new JLabel(String.valueOf(pos + 1), SwingConstants.CENTER);
         lPos.setFont(new Font("Arial", Font.BOLD, 12));
         lPos.setForeground(pos < 2 ? AdeptoMainView.AMARELO : AdeptoMainView.CINZA_TEXTO);
         lPos.setBounds(8, 10, 20, 22);
         card.add(lPos);
 
-        // Nome equipa
         JLabel lNome = new JLabel(d[0]);
         lNome.setFont(new Font("Arial", Font.BOLD, 13));
         lNome.setForeground(AdeptoMainView.BRANCO);
@@ -109,38 +118,35 @@ public class ClassificacoesView extends AdeptoBaseView {
             l.setBounds(xs[i], 10, 28, 22);
             card.add(l);
         }
-        // GM
+
         JLabel lGM = new JLabel(d[5], SwingConstants.CENTER);
         lGM.setFont(new Font("Arial", Font.PLAIN, 12));
         lGM.setForeground(AdeptoMainView.CINZA_TEXTO);
         lGM.setBounds(262, 10, 28, 22);
         card.add(lGM);
 
-        // GS
         JLabel lGS = new JLabel(d[6], SwingConstants.CENTER);
         lGS.setFont(new Font("Arial", Font.PLAIN, 12));
         lGS.setForeground(AdeptoMainView.CINZA_TEXTO);
         lGS.setBounds(290, 10, 28, 22);
         card.add(lGS);
 
-        // DG
         int dg = Integer.parseInt(d[5]) - Integer.parseInt(d[6]);
         String dgStr = dg > 0 ? "+" + dg : String.valueOf(dg);
         JLabel lDG = new JLabel(dgStr, SwingConstants.CENTER);
         lDG.setFont(new Font("Arial", Font.PLAIN, 12));
-        lDG.setForeground(dg > 0 ? new Color(30, 160, 80) : dg < 0 ? new Color(220, 80, 60) : AdeptoMainView.CINZA_TEXTO);
+        lDG.setForeground(dg > 0 ? new Color(30, 160, 80)
+                : dg < 0 ? new Color(220, 80, 60)
+                : AdeptoMainView.CINZA_TEXTO);
         lDG.setBounds(318, 10, 28, 22);
-
         card.add(lDG);
 
-        // Pontos
         JLabel lPts = new JLabel(d[7], SwingConstants.CENTER);
         lPts.setFont(new Font("Arial", Font.BOLD, 14));
         lPts.setForeground(AdeptoMainView.AMARELO);
         lPts.setBounds(348, 10, 35, 22);
         card.add(lPts);
 
-        // Forma
         JLabel lForma = new JLabel(d[8]);
         lForma.setFont(new Font("Arial", Font.PLAIN, 10));
         lForma.setForeground(AdeptoMainView.CINZA_TEXTO);
@@ -150,28 +156,33 @@ public class ClassificacoesView extends AdeptoBaseView {
         return card;
     }
 
-    private JPanel cardEliminatoria(String[] e) {
+    /**
+     * jogo: {eq1, eq2, data, hora, estádio, árbitro, estado, g1, g2}
+     */
+    private JPanel cardEliminatoria(String[] jogo) {
         JPanel card = novoCard(62);
 
-        JLabel lFase = new JLabel(e[3]);
+        JLabel lFase = new JLabel(jogo[2] + "  " + jogo[3]);
         lFase.setFont(new Font("Arial", Font.PLAIN, 10));
         lFase.setForeground(AdeptoMainView.CINZA_TEXTO);
-        lFase.setBounds(12, 8, 200, 14);
+        lFase.setBounds(12, 8, 300, 14);
         card.add(lFase);
 
-        JLabel lCasa = new JLabel(e[0], SwingConstants.RIGHT);
+        JLabel lCasa = new JLabel(jogo[0], SwingConstants.RIGHT);
         lCasa.setFont(new Font("Arial", Font.BOLD, 14));
         lCasa.setForeground(AdeptoMainView.BRANCO);
         lCasa.setBounds(12, 30, 130, 24);
         card.add(lCasa);
 
-        JLabel lRes = new JLabel(e[1], SwingConstants.CENTER);
+        String resultado = jogo[6].equals("TERMINADO")
+                ? jogo[7] + " – " + jogo[8] : "– – –";
+        JLabel lRes = new JLabel(resultado, SwingConstants.CENTER);
         lRes.setFont(new Font("Arial", Font.BOLD, 16));
         lRes.setForeground(AdeptoMainView.AMARELO);
         lRes.setBounds(148, 28, 80, 28);
         card.add(lRes);
 
-        JLabel lFora = new JLabel(e[2], SwingConstants.LEFT);
+        JLabel lFora = new JLabel(jogo[1], SwingConstants.LEFT);
         lFora.setFont(new Font("Arial", Font.BOLD, 14));
         lFora.setForeground(AdeptoMainView.BRANCO);
         lFora.setBounds(234, 30, 130, 24);
